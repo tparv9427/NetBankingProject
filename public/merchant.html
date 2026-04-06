@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>TPBanking — Merchant Portal</title>
+  <meta name="description" content="TPBanking Merchant Portal — manage payments, view analytics, and configure your merchant account."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#09090b;--surface:#0f1115;--card:#16181d;--border:#1f2128;
+      --accent:#10b981;--accent-light:#34d399;--accent-dim:rgba(16,185,129,.12);
+      --success:#22c55e;--warning:#f59e0b;--danger:#ef4444;--info:#6366f1;
+      --text:#f0fdf4;--muted:#6b7280;--radius:12px;
+    }
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+    /* ── AUTH ── */
+    #auth-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;
+      background:radial-gradient(ellipse at 60% 20%,rgba(16,185,129,.18) 0%,transparent 55%),
+                 radial-gradient(ellipse at 10% 80%,rgba(52,211,153,.08) 0%,transparent 45%),var(--bg)}
+    .auth-box{background:var(--card);border:1px solid var(--border);border-radius:20px;
+      padding:40px;width:100%;max-width:440px;box-shadow:0 25px 60px rgba(0,0,0,.6)}
+    .auth-logo{text-align:center;margin-bottom:28px}
+    .auth-logo h1{font-size:26px;font-weight:800;letter-spacing:-.5px}
+    .auth-logo h1 span{color:var(--accent)}
+    .auth-logo .badge-portal{display:inline-block;margin-top:6px;background:var(--accent-dim);
+      color:var(--accent-light);font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;
+      border:1px solid rgba(52,211,153,.25);letter-spacing:.5px;text-transform:uppercase}
+    .tabs{display:flex;border:1px solid var(--border);border-radius:10px;padding:4px;margin-bottom:24px;gap:4px}
+    .tab{flex:1;padding:8px;text-align:center;border-radius:7px;cursor:pointer;font-size:13px;
+      font-weight:500;color:var(--muted);transition:all .2s;border:none;background:none}
+    .tab.active{background:var(--accent);color:#fff}
+    .form-group{margin-bottom:14px}
+    .form-group label{display:block;font-size:11px;font-weight:600;color:var(--muted);
+      margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+    .form-group input,.form-group select,.form-group textarea{
+      width:100%;padding:10px 13px;background:var(--surface);border:1px solid var(--border);
+      border-radius:8px;color:var(--text);font-family:'Inter',sans-serif;font-size:13px;
+      transition:border .2s;resize:vertical}
+    .form-group input:focus,.form-group select:focus,.form-group textarea:focus{
+      outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(16,185,129,.1)}
+    .form-group select option{background:var(--card)}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .btn{width:100%;padding:11px;border:none;border-radius:8px;font-weight:600;
+      font-size:13px;cursor:pointer;transition:all .2s;letter-spacing:.2px}
+    .btn-primary{background:var(--accent);color:#fff}
+    .btn-primary:hover{background:var(--accent-light);transform:translateY(-1px);box-shadow:0 4px 20px rgba(16,185,129,.3)}
+    .btn-outline{background:transparent;border:1px solid var(--border);color:var(--muted)}
+    .btn-outline:hover{border-color:var(--accent);color:var(--accent-light)}
+    .btn-danger{background:rgba(239,68,68,.1);color:var(--danger);border:1px solid rgba(239,68,68,.2)}
+    .btn-warning{background:rgba(245,158,11,.1);color:var(--warning);border:1px solid rgba(245,158,11,.2)}
+    .btn-sm{padding:5px 12px;font-size:11px;width:auto}
+    .alert{padding:11px 13px;border-radius:8px;font-size:12px;margin-top:10px}
+    .alert-error{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);color:#fca5a5}
+    .alert-success{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.2);color:#6ee7b7}
+    .alert-warning{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.2);color:#fcd34d}
+    .alert-info{background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.2);color:#a5b4fc}
+
+    /* ── LAYOUT ── */
+    #app-screen{display:none;min-height:100vh}
+    .sidebar{position:fixed;left:0;top:0;bottom:0;width:230px;background:var(--surface);
+      border-right:1px solid var(--border);padding:20px 14px;display:flex;flex-direction:column;gap:3px}
+    .sidebar-logo{padding:8px 10px;margin-bottom:14px}
+    .sidebar-logo h2{font-size:17px;font-weight:800}
+    .sidebar-logo h2 span{color:var(--accent)}
+    .sidebar-logo .portal-tag{font-size:10px;color:var(--accent);text-transform:uppercase;
+      letter-spacing:.8px;font-weight:600;margin-top:2px}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;
+      cursor:pointer;font-size:13px;font-weight:500;color:var(--muted);transition:all .15s;
+      border:none;background:none;width:100%;text-align:left}
+    .nav-item:hover{background:var(--card);color:var(--text)}
+    .nav-item.active{background:var(--accent-dim);color:var(--accent-light);border:1px solid rgba(52,211,153,.2)}
+    .nav-item svg{width:15px;height:15px;flex-shrink:0}
+    .nav-sep{height:1px;background:var(--border);margin:8px 0}
+    .sidebar-footer{margin-top:auto}
+    .user-badge{display:flex;align-items:center;gap:10px;padding:10px 12px;
+      background:var(--card);border-radius:8px;border:1px solid var(--border);margin-bottom:8px}
+    .user-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#059669);
+      display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;color:#fff}
+    .user-info{overflow:hidden}
+    .user-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .user-role{font-size:10px;color:var(--accent);text-transform:uppercase;letter-spacing:.5px}
+    .main{margin-left:230px;padding:28px}
+    .page{display:none}
+    .page.active{display:block}
+    .page-header{margin-bottom:24px}
+    .page-title{font-size:22px;font-weight:700;letter-spacing:-.3px}
+    .page-subtitle{font-size:12px;color:var(--muted);margin-top:3px}
+
+    /* ── STAT CARDS ── */
+    .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+    .stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+      padding:18px;position:relative;overflow:hidden;transition:border .2s}
+    .stat-card:hover{border-color:rgba(52,211,153,.25)}
+    .stat-card::before{content:'';position:absolute;inset:0;
+      background:linear-gradient(135deg,rgba(16,185,129,.04) 0%,transparent 60%)}
+    .stat-icon{font-size:20px;margin-bottom:10px}
+    .stat-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+    .stat-value{font-size:24px;font-weight:700;letter-spacing:-1px;color:var(--text)}
+    .stat-value.green{color:var(--accent-light)}
+    .stat-sub{font-size:10px;color:var(--muted);margin-top:3px}
+
+    /* ── BALANCE HERO ── */
+    .balance-hero{background:linear-gradient(135deg,#064e3b,#065f46,#047857);
+      border-radius:16px;padding:26px 28px;margin-bottom:18px;position:relative;overflow:hidden}
+    .balance-hero::after{content:'';position:absolute;right:-40px;top:-40px;
+      width:180px;height:180px;background:rgba(255,255,255,.04);border-radius:50%}
+    .balance-hero::before{content:'';position:absolute;left:-20px;bottom:-30px;
+      width:120px;height:120px;background:rgba(255,255,255,.03);border-radius:50%}
+    .bh-label{font-size:11px;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+    .bh-amount{font-size:38px;font-weight:800;letter-spacing:-2px;color:#fff}
+    .bh-account{font-size:11px;color:rgba(255,255,255,.5);margin-top:6px;font-family:monospace;letter-spacing:1px}
+    .bh-actions{display:flex;gap:10px;margin-top:18px;position:relative;z-index:1}
+    .bh-btn{padding:8px 18px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;
+      border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;
+      transition:all .2s;width:auto}
+    .bh-btn:hover{background:rgba(255,255,255,.2)}
+
+    /* ── CARD ── */
+    .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+      padding:20px;margin-bottom:16px}
+    .card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+    .card-title{font-size:14px;font-weight:600}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+    /* ── TABLE ── */
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:12px}
+    th{text-align:left;color:var(--muted);font-size:10px;text-transform:uppercase;
+      letter-spacing:.5px;padding:8px 12px;border-bottom:1px solid var(--border);font-weight:500}
+    td{padding:11px 12px;border-bottom:1px solid rgba(31,33,40,.6);vertical-align:middle}
+    tr:last-child td{border-bottom:none}
+    tr:hover td{background:rgba(255,255,255,.015)}
+
+    /* ── BADGES ── */
+    .badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;
+      font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+    .badge-green{background:rgba(34,197,94,.1);color:var(--success)}
+    .badge-yellow{background:rgba(245,158,11,.1);color:var(--warning)}
+    .badge-red{background:rgba(239,68,68,.1);color:var(--danger)}
+    .badge-blue{background:rgba(99,102,241,.1);color:#818cf8}
+    .badge-teal{background:rgba(16,185,129,.12);color:var(--accent-light)}
+    .badge-gray{background:rgba(107,114,128,.1);color:var(--muted)}
+
+    /* ── PAYMENT LINK CARD ── */
+    .link-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;
+      padding:14px 16px;margin-bottom:10px;transition:border .2s}
+    .link-card:hover{border-color:rgba(52,211,153,.2)}
+    .link-card-top{display:flex;align-items:center;justify-content:space-between}
+    .link-card-title{font-size:13px;font-weight:600;margin-bottom:3px}
+    .link-card-meta{font-size:11px;color:var(--muted)}
+    .link-amount{font-size:18px;font-weight:700;color:var(--accent-light);white-space:nowrap}
+    .link-code{font-family:monospace;font-size:11px;color:var(--muted);background:rgba(255,255,255,.04);
+      padding:3px 8px;border-radius:5px;display:inline-block;margin-top:6px}
+    .link-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+
+    /* ── TX ROW ── */
+    .tx-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;
+      border-bottom:1px solid rgba(31,33,40,.5)}
+    .tx-row:last-child{border-bottom:none}
+    .tx-icon{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;
+      justify-content:center;font-size:14px;flex-shrink:0;margin-right:12px}
+    .tx-icon.income{background:rgba(16,185,129,.1)}
+    .tx-icon.expense{background:rgba(239,68,68,.1)}
+    .tx-left{display:flex;align-items:center}
+    .tx-desc{font-size:12px;font-weight:500}
+    .tx-date{font-size:10px;color:var(--muted);margin-top:2px}
+    .tx-amount{font-size:13px;font-weight:600}
+    .tx-amount.credit{color:var(--success)}
+    .tx-amount.debit{color:var(--danger)}
+
+    /* ── API KEY ── */
+    .api-key-box{display:flex;align-items:center;gap:8px;background:var(--surface);
+      border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:12px}
+    .api-key-text{font-family:monospace;font-size:12px;flex:1;overflow:hidden;
+      text-overflow:ellipsis;white-space:nowrap;color:var(--accent-light)}
+
+    /* ── MODAL ── */
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;
+      align-items:center;justify-content:center;z-index:100;backdrop-filter:blur(6px)}
+    .modal-overlay.open{display:flex}
+    .modal{background:var(--card);border:1px solid var(--border);border-radius:16px;
+      padding:26px;width:100%;max-width:440px;animation:slideUp .2s ease;max-height:90vh;overflow-y:auto}
+    @keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+    .modal-title{font-size:17px;font-weight:700;margin-bottom:18px}
+    .modal-close{position:absolute;top:16px;right:16px}
+
+    /* ── COPY TOAST ── */
+    #copy-toast{position:fixed;bottom:24px;right:24px;background:var(--accent);color:#fff;
+      padding:10px 18px;border-radius:8px;font-size:13px;font-weight:500;
+      opacity:0;transition:opacity .3s;pointer-events:none;z-index:999}
+    #copy-toast.show{opacity:1}
+
+    .empty-state{text-align:center;padding:36px;color:var(--muted);font-size:13px}
+    .empty-state .empty-icon{font-size:32px;margin-bottom:10px}
+
+    @media(max-width:768px){
+      .sidebar{width:52px}
+      .sidebar-logo p,.nav-item span,.user-info,.sidebar-footer .btn{display:none}
+      .main{margin-left:52px;padding:16px}
+      .stats-grid{grid-template-columns:1fr 1fr}
+      .form-row{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══ AUTH SCREEN ═══ -->
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <h1><span>TP</span>Banking</h1>
+      <div class="badge-portal">🏪 Merchant Portal</div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" id="tab-login" onclick="showTab('login')">Sign In</button>
+      <button class="tab" id="tab-register" onclick="showTab('register')">Register Merchant</button>
+    </div>
+
+    <!-- Login -->
+    <div id="form-login">
+      <div class="form-group">
+        <label>Merchant Email</label>
+        <input type="email" id="login-email" placeholder="merchant@business.com" onkeydown="if(event.key==='Enter')doLogin()"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/>
+      </div>
+      <button class="btn btn-primary" onclick="doLogin()">Sign In to Merchant Portal</button>
+      <div id="login-alert"></div>
+      <p style="text-align:center;margin-top:14px;font-size:11px;color:var(--muted)">
+        Regular banking? <a href="/" style="color:var(--accent-light)">Go to Banking Portal →</a>
+      </p>
+    </div>
+
+    <!-- Register -->
+    <div id="form-register" style="display:none">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="reg-name" placeholder="Jane Doe"/>
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="tel" id="reg-phone" placeholder="+91 98765 43210"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="reg-email" placeholder="you@business.com"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="reg-password" placeholder="Min 8 characters"/>
+      </div>
+      <button class="btn btn-primary" onclick="doRegister()">Submit Merchant Application</button>
+      <div id="register-alert"></div>
+      <div class="alert alert-info" style="margin-top:12px">
+        ℹ️ Merchant accounts are reviewed by our compliance team before activation. You'll be notified within 24 hours.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ APP SCREEN ═══ -->
+<div id="app-screen">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <h2><span>TP</span>Banking</h2>
+      <div class="portal-tag">Merchant Portal</div>
+    </div>
+
+    <button class="nav-item active" id="nav-dashboard" onclick="showPage('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      <span>Dashboard</span>
+    </button>
+    <button class="nav-item" id="nav-payment-links" onclick="showPage('payment-links')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      <span>Payment Links</span>
+    </button>
+    <button class="nav-item" id="nav-transactions" onclick="showPage('transactions')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span>Transactions</span>
+    </button>
+    <button class="nav-item" id="nav-payouts" onclick="showPage('payouts')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span>Payouts</span>
+    </button>
+    <div class="nav-sep"></div>
+    <button class="nav-item" id="nav-settings" onclick="showPage('settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+      <span>Settings &amp; API</span>
+    </button>
+
+    <div class="sidebar-footer">
+      <div class="user-badge">
+        <div class="user-avatar" id="user-avatar">M</div>
+        <div class="user-info">
+          <div class="user-name" id="user-name-display">Merchant</div>
+          <div class="user-role">Merchant</div>
+        </div>
+      </div>
+      <button class="btn btn-danger btn-sm" style="width:100%" onclick="doLogout()">Sign Out</button>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- ── DASHBOARD ── -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h1 class="page-title">Merchant Dashboard</h1>
+        <p class="page-subtitle" id="biz-name-sub">Overview of your merchant account performance.</p>
+      </div>
+
+      <div class="balance-hero">
+        <div class="bh-label">Available Balance</div>
+        <div class="bh-amount" id="dash-balance">₹0.00</div>
+        <div class="bh-account" id="dash-accno">Account: —</div>
+        <div class="bh-actions">
+          <button class="bh-btn" onclick="showPage('payment-links')">+ New Payment Link</button>
+          <button class="bh-btn" onclick="showPage('payouts')">↗ Withdraw Funds</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">💰</div>
+          <div class="stat-label">Total Revenue</div>
+          <div class="stat-value green" id="stat-total-rev">₹0.00</div>
+          <div class="stat-sub">All-time collected</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📅</div>
+          <div class="stat-label">Monthly Revenue</div>
+          <div class="stat-value" id="stat-monthly-rev">₹0.00</div>
+          <div class="stat-sub">Last 30 days</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🔗</div>
+          <div class="stat-label">Active Links</div>
+          <div class="stat-value" id="stat-active-links">0</div>
+          <div class="stat-sub" id="stat-paid-links">0 paid</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⬇️</div>
+          <div class="stat-label">Transactions In</div>
+          <div class="stat-value" id="stat-incoming">0</div>
+          <div class="stat-sub">Total received</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Recent Payment Links</div>
+            <button class="btn btn-outline btn-sm" onclick="showPage('payment-links')">View All</button>
+          </div>
+          <div id="dash-links-list"><div class="empty-state">Loading...</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Recent Transactions</div>
+            <button class="btn btn-outline btn-sm" onclick="showPage('transactions')">View All</button>
+          </div>
+          <div id="dash-tx-list"><div class="empty-state">Loading...</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PAYMENT LINKS ── -->
+    <div class="page" id="page-payment-links">
+      <div class="page-header">
+        <h1 class="page-title">Payment Links</h1>
+        <p class="page-subtitle">Create and manage payment requests for your customers.</p>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+        <button class="btn btn-primary" style="width:auto;padding:9px 20px" onclick="openModal('create-link-modal')">+ Create Payment Link</button>
+      </div>
+      <div id="links-list"><div class="empty-state"><div class="empty-icon">🔗</div>No payment links yet. Create your first one!</div></div>
+    </div>
+
+    <!-- ── TRANSACTIONS ── -->
+    <div class="page" id="page-transactions">
+      <div class="page-header">
+        <h1 class="page-title">Transaction History</h1>
+        <p class="page-subtitle">All incoming and outgoing movements on your merchant account.</p>
+      </div>
+      <div class="card">
+        <div id="tx-list-full"><div class="empty-state">Loading...</div></div>
+      </div>
+    </div>
+
+    <!-- ── PAYOUTS ── -->
+    <div class="page" id="page-payouts">
+      <div class="page-header">
+        <h1 class="page-title">Payouts & Withdrawals</h1>
+        <p class="page-subtitle">Transfer your merchant balance to any account.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:16px">Withdraw Funds</div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:16px">
+            <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Available to Withdraw</div>
+            <div style="font-size:26px;font-weight:700;color:var(--accent-light);margin-top:4px" id="payout-balance">₹0.00</div>
+          </div>
+          <div class="form-group">
+            <label>Destination Account Number</label>
+            <input type="text" id="payout-account" placeholder="TP-XXXXXXXX or MR-XXXXXXXX"/>
+          </div>
+          <div class="form-group">
+            <label>Amount (₹)</label>
+            <input type="number" id="payout-amount" placeholder="0.00" min="1"/>
+          </div>
+          <div class="form-group">
+            <label>Description / Note</label>
+            <input type="text" id="payout-desc" placeholder="Settlement payout, etc."/>
+          </div>
+          <button class="btn btn-primary" onclick="doPayout()">Initiate Payout</button>
+          <div id="payout-alert"></div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px">Payout Information</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="background:var(--surface);border-radius:8px;padding:14px;border:1px solid var(--border)">
+              <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Settlement Window</div>
+              <div style="font-size:13px;font-weight:500">T+<span id="payout-delay">24</span> hours</div>
+            </div>
+            <div style="background:var(--surface);border-radius:8px;padding:14px;border:1px solid var(--border)">
+              <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Payout Method</div>
+              <div style="font-size:13px;font-weight:500">Account-to-Account Transfer</div>
+            </div>
+            <div class="alert alert-info">
+              ℹ️ All payouts are processed through the double-entry ledger. Funds are debited from your merchant account and credited to the destination instantly.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SETTINGS ── -->
+    <div class="page" id="page-settings">
+      <div class="page-header">
+        <h1 class="page-title">Settings &amp; API Keys</h1>
+        <p class="page-subtitle">Manage your business profile, webhook configuration, and API credentials.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:16px">Business Profile</div>
+          <div class="form-group">
+            <label>Business Name</label>
+            <input type="text" id="s-biz-name" placeholder="Your Business Name"/>
+          </div>
+          <div class="form-group">
+            <label>Business Category</label>
+            <select id="s-biz-cat">
+              <option value="RETAIL">Retail</option>
+              <option value="FOOD">Food &amp; Beverage</option>
+              <option value="SERVICES">Services</option>
+              <option value="TECHNOLOGY">Technology</option>
+              <option value="HEALTHCARE">Healthcare</option>
+              <option value="EDUCATION">Education</option>
+              <option value="OTHER">Other</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>GST Number</label>
+              <input type="text" id="s-gst" placeholder="22AAAAA0000A1Z5"/>
+            </div>
+            <div class="form-group">
+              <label>Settlement Delay (hrs)</label>
+              <input type="number" id="s-delay" placeholder="24" min="0" max="168"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Business Address</label>
+            <textarea id="s-address" rows="2" placeholder="123 Main St, City, State"></textarea>
+          </div>
+          <button class="btn btn-primary" onclick="saveProfile()">Save Business Profile</button>
+          <div id="profile-alert"></div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:14px">API Credentials</div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:8px">Your Merchant API Key</div>
+            <div class="api-key-box">
+              <div class="api-key-text" id="api-key-display">Loading...</div>
+              <button class="btn btn-outline btn-sm" onclick="copyApiKey()">Copy</button>
+            </div>
+            <button class="btn btn-warning btn-sm" onclick="regenApiKey()" style="width:auto">🔄 Regenerate Key</button>
+            <div class="alert alert-warning" style="margin-top:12px">
+              ⚠️ Regenerating your API key will immediately invalidate the old key. Update all integrations before regenerating.
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title" style="margin-bottom:14px">Webhook Configuration</div>
+            <div class="form-group">
+              <label>Webhook Endpoint URL</label>
+              <input type="url" id="s-webhook" placeholder="https://yourdomain.com/webhooks/tpbanking"/>
+            </div>
+            <button class="btn btn-primary" onclick="saveWebhook()">Save Webhook URL</button>
+            <div id="webhook-alert"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ═══ MODALS ═══ -->
+
+<!-- Create Payment Link Modal -->
+<div class="modal-overlay" id="create-link-modal">
+  <div class="modal">
+    <div class="modal-title">🔗 Create Payment Link</div>
+    <div class="form-group">
+      <label>Title / Description</label>
+      <input type="text" id="cl-title" placeholder="Invoice #1042, Product Order, etc."/>
+    </div>
+    <div class="form-group">
+      <label>Details (optional)</label>
+      <textarea id="cl-desc" rows="2" placeholder="Additional details for the customer..."></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Amount (₹)</label>
+        <input type="number" id="cl-amount" placeholder="0.00" min="1" step="0.01"/>
+      </div>
+      <div class="form-group">
+        <label>Expires In (hours, optional)</label>
+        <input type="number" id="cl-expires" placeholder="24" min="1"/>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="createPaymentLink()">Create Payment Link</button>
+    <button class="btn btn-outline" style="margin-top:8px" onclick="closeModal('create-link-modal')">Cancel</button>
+    <div id="cl-alert"></div>
+  </div>
+</div>
+
+<!-- Pay Link Success Modal -->
+<div class="modal-overlay" id="link-detail-modal">
+  <div class="modal">
+    <div class="modal-title">🎉 Payment Link Created!</div>
+    <div style="text-align:center;padding:16px 0">
+      <div style="font-size:13px;color:var(--muted);margin-bottom:8px">Share this link code with your customer</div>
+      <div id="created-link-code" style="font-size:28px;font-weight:800;letter-spacing:4px;color:var(--accent-light);
+        background:var(--accent-dim);padding:16px;border-radius:10px;cursor:pointer;border:1px solid rgba(52,211,153,.2)"
+        onclick="copyLinkCode()">———</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:8px">Click to copy · Customers pay at: <strong style="color:var(--text)">/pay/[CODE]</strong></div>
+      <div id="created-link-amount" style="font-size:22px;font-weight:700;margin-top:14px;color:var(--text)">₹0.00</div>
+    </div>
+    <button class="btn btn-primary" onclick="closeModal('link-detail-modal');loadPaymentLinks()">Done</button>
+  </div>
+</div>
+
+<!-- Copy Toast -->
+<div id="copy-toast">✓ Copied to clipboard</div>
+
+<script>
+// ─── State ─────────────────────────────────────────────────────────────────
+let token = localStorage.getItem('tp_token');
+let currentUser = JSON.parse(localStorage.getItem('tp_user') || 'null');
+let currentAccountId = localStorage.getItem('tp_account_id');
+let currentAccountNumber = localStorage.getItem('tp_account_number');
+let merchantProfile = null;
+let lastCreatedLinkCode = '';
+
+// ─── Init ───────────────────────────────────────────────────────────────────
+if (token && currentUser) {
+  if (currentUser.role !== 'MERCHANT') {
+    showGlobalAlert('login-alert', 'This portal is for merchants only. Redirecting...', 'error');
+    setTimeout(() => window.location.href = '/', 1500);
+  } else {
+    bootApp();
+  }
+}
+
+// ─── Tab control ────────────────────────────────────────────────────────────
+function showTab(t) {
+  document.getElementById('form-login').style.display = t === 'login' ? 'block' : 'none';
+  document.getElementById('form-register').style.display = t === 'register' ? 'block' : 'none';
+  document.getElementById('tab-login').classList.toggle('active', t === 'login');
+  document.getElementById('tab-register').classList.toggle('active', t === 'register');
+}
+
+// ─── Auth ────────────────────────────────────────────────────────────────────
+async function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  if (!email || !password) return showAlert('login-alert', 'Email and password required', 'error');
+
+  const res = await fetch('/api/auth/login', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  });
+  const data = await res.json();
+  if (!res.ok) return showAlert('login-alert', data.error || 'Login failed', 'error');
+
+  if (data.user.role !== 'MERCHANT') {
+    return showAlert('login-alert', 'This portal is for merchants only. Please use the Banking Portal.', 'error');
+  }
+
+  token = data.token;
+  currentUser = data.user;
+  currentAccountId = data.accountId;
+  currentAccountNumber = data.accountNumber;
+  localStorage.setItem('tp_token', token);
+  localStorage.setItem('tp_user', JSON.stringify(currentUser));
+  localStorage.setItem('tp_account_id', currentAccountId || '');
+  localStorage.setItem('tp_account_number', currentAccountNumber || '');
+  bootApp();
+}
+
+async function doRegister() {
+  const body = {
+    fullName: document.getElementById('reg-name').value.trim(),
+    email: document.getElementById('reg-email').value.trim(),
+    phone: document.getElementById('reg-phone').value.trim(),
+    password: document.getElementById('reg-password').value,
+    role: 'MERCHANT',
+  };
+  if (!body.fullName || !body.email || !body.phone || !body.password)
+    return showAlert('register-alert', 'All fields are required', 'error');
+
+  const res = await fetch('/api/auth/request-account', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  });
+  const data = await res.json();
+  if (!res.ok) return showAlert('register-alert', data.error, 'error');
+  showAlert('register-alert', '✅ Application submitted! Our team will review and activate your merchant account.', 'success');
+}
+
+function doLogout() {
+  localStorage.clear(); token = null; currentUser = null; merchantProfile = null;
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('app-screen').style.display = 'none';
+}
+
+// ─── Boot ────────────────────────────────────────────────────────────────────
+async function bootApp() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app-screen').style.display = 'block';
+  document.getElementById('user-name-display').textContent = currentUser.fullName;
+  document.getElementById('user-avatar').textContent = currentUser.fullName[0].toUpperCase();
+  showPage('dashboard');
+  await loadProfile();
+  loadStats();
+  loadDashboard();
+}
+
+// ─── Navigation ─────────────────────────────────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const pg = document.getElementById('page-' + name);
+  const nav = document.getElementById('nav-' + name);
+  if (pg) pg.classList.add('active');
+  if (nav) nav.classList.add('active');
+
+  if (name === 'dashboard') loadDashboard();
+  if (name === 'payment-links') loadPaymentLinks();
+  if (name === 'transactions') loadTransactions();
+  if (name === 'payouts') refreshPayoutBalance();
+  if (name === 'settings') loadSettings();
+}
+
+// ─── Profile ─────────────────────────────────────────────────────────────────
+async function loadProfile() {
+  const data = await api('/api/merchant/profile');
+  if (!data) return;
+  merchantProfile = data.merchantProfile;
+
+  // Update header
+  const bizName = merchantProfile?.businessName || currentUser.fullName;
+  document.getElementById('biz-name-sub').textContent = `Welcome back to your ${bizName} dashboard.`;
+  document.getElementById('user-name-display').textContent = bizName;
+
+  // Update balance display
+  if (data.account) {
+    document.getElementById('dash-balance').textContent = data.account.balanceDisplay;
+    document.getElementById('dash-accno').textContent = `Account: ${data.account.accountNumber}`;
+    document.getElementById('payout-balance').textContent = data.account.balanceDisplay;
+    currentAccountNumber = data.account.accountNumber;
+  }
+}
+
+// ─── Stats ───────────────────────────────────────────────────────────────────
+async function loadStats() {
+  const s = await api('/api/merchant/stats');
+  if (!s) return;
+  document.getElementById('stat-total-rev').textContent = s.totalRevenueDisplay || '₹0.00';
+  document.getElementById('stat-monthly-rev').textContent = s.monthlyRevenueDisplay || '₹0.00';
+  document.getElementById('stat-active-links').textContent = s.activeLinks || 0;
+  document.getElementById('stat-paid-links').textContent = `${s.paidLinks || 0} paid`;
+  document.getElementById('stat-incoming').textContent = s.incomingCount || 0;
+  document.getElementById('dash-balance').textContent = s.balanceDisplay || '₹0.00';
+  document.getElementById('payout-balance').textContent = s.balanceDisplay || '₹0.00';
+  if (merchantProfile) {
+    document.getElementById('payout-delay').textContent = merchantProfile.settlementDelay || 24;
+  }
+}
+
+// ─── Dashboard ───────────────────────────────────────────────────────────────
+async function loadDashboard() {
+  loadStats();
+  // Recent links (top 3)
+  const links = await api('/api/merchant/payment-links');
+  renderDashLinks(links?.slice(0, 3));
+  // Recent transactions (top 5)
+  const txs = await api('/api/merchant/transactions');
+  renderTxItems('dash-tx-list', txs?.slice(0, 5));
+}
+
+function renderDashLinks(links) {
+  const el = document.getElementById('dash-links-list');
+  if (!links || links.length === 0) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">🔗</div>No payment links yet.</div>'; return;
+  }
+  el.innerHTML = links.map(l => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(31,33,40,.5)">
+      <div>
+        <div style="font-size:12px;font-weight:600">${esc(l.title)}</div>
+        <div style="font-size:10px;color:var(--muted)">${l.linkCode} · ${statusBadge(l.status)}</div>
+      </div>
+      <div style="font-size:14px;font-weight:700;color:var(--accent-light)">${l.amountDisplay}</div>
+    </div>
+  `).join('');
+}
+
+// ─── Payment Links ────────────────────────────────────────────────────────────
+async function loadPaymentLinks() {
+  const links = await api('/api/merchant/payment-links');
+  const el = document.getElementById('links-list');
+  if (!links || links.length === 0) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">🔗</div>No payment links yet. Create your first one!</div>'; return;
+  }
+  el.innerHTML = links.map(l => `
+    <div class="link-card">
+      <div class="link-card-top">
+        <div>
+          <div class="link-card-title">${esc(l.title)}</div>
+          ${l.description ? `<div class="link-card-meta">${esc(l.description)}</div>` : ''}
+          <span class="link-code" onclick="copyText('${l.linkCode}')" style="cursor:pointer" title="Click to copy">📋 ${l.linkCode}</span>
+        </div>
+        <div style="text-align:right">
+          <div class="link-amount">${l.amountDisplay}</div>
+          <div style="margin-top:5px">${statusBadge(l.status)}</div>
+        </div>
+      </div>
+      ${l.paidBy ? `<div style="margin-top:8px;font-size:11px;color:var(--muted)">✅ Paid by <strong>${esc(l.paidBy.fullName)}</strong> on ${fmtDate(l.paidAt)}</div>` : ''}
+      ${l.expiresAt && l.status === 'ACTIVE' ? `<div style="margin-top:6px;font-size:11px;color:var(--warning)">⏳ Expires: ${fmtDate(l.expiresAt)}</div>` : ''}
+      <div class="link-actions">
+        <button class="btn btn-outline btn-sm" onclick="copyPayLink('${l.linkCode}')">📋 Copy Code</button>
+        ${l.status === 'ACTIVE' ? `<button class="btn btn-danger btn-sm" onclick="cancelLink('${l.id}')">Cancel</button>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+async function createPaymentLink() {
+  const title = document.getElementById('cl-title').value.trim();
+  const description = document.getElementById('cl-desc').value.trim();
+  const amount = document.getElementById('cl-amount').value;
+  const expiresInHours = document.getElementById('cl-expires').value;
+  if (!title || !amount) return showAlert('cl-alert', 'Title and amount are required', 'error');
+
+  const res = await fetch('/api/merchant/payment-links', {
+    method: 'POST', headers: getHeaders(),
+    body: JSON.stringify({ title, description, amount, expiresInHours: expiresInHours || undefined }),
+  });
+  const data = await res.json();
+  if (!res.ok) return showAlert('cl-alert', data.error, 'error');
+
+  closeModal('create-link-modal');
+  // Clear form
+  ['cl-title','cl-desc','cl-amount','cl-expires'].forEach(id => document.getElementById(id).value = '');
+
+  // Show success modal
+  lastCreatedLinkCode = data.link.linkCode;
+  document.getElementById('created-link-code').textContent = data.link.linkCode;
+  document.getElementById('created-link-amount').textContent = data.link.amountDisplay;
+  openModal('link-detail-modal');
+  loadStats();
+}
+
+async function cancelLink(id) {
+  if (!confirm('Cancel this payment link?')) return;
+  const res = await fetch(`/api/merchant/payment-links/${id}`, { method: 'DELETE', headers: getHeaders() });
+  const data = await res.json();
+  if (!res.ok) { alert('Error: ' + data.error); return; }
+  showToast('Payment link cancelled');
+  loadPaymentLinks();
+  loadStats();
+}
+
+function copyPayLink(code) {
+  copyText(code);
+}
+
+function copyLinkCode() {
+  copyText(lastCreatedLinkCode);
+}
+
+// ─── Transactions ─────────────────────────────────────────────────────────────
+async function loadTransactions() {
+  const txs = await api('/api/merchant/transactions');
+  renderTxItems('tx-list-full', txs);
+}
+
+function renderTxItems(containerId, txs) {
+  const el = document.getElementById(containerId);
+  if (!txs || txs.length === 0) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">📊</div>No transactions yet.</div>'; return;
+  }
+  el.innerHTML = txs.map(t => `
+    <div class="tx-row">
+      <div class="tx-left">
+        <div class="tx-icon ${t.type === 'CREDIT' ? 'income' : 'expense'}">${t.type === 'CREDIT' ? '⬇️' : '⬆️'}</div>
+        <div>
+          <div class="tx-desc">${esc(t.description)}</div>
+          <div class="tx-date">${fmtDate(t.date)}</div>
+        </div>
+      </div>
+      <div>
+        <div class="tx-amount ${t.type === 'CREDIT' ? 'credit' : 'debit'}">${t.type === 'CREDIT' ? '+' : '-'}${t.amount}</div>
+        <div style="font-size:10px;color:var(--muted);text-align:right">${t.balanceAfter}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ─── Payouts ──────────────────────────────────────────────────────────────────
+async function refreshPayoutBalance() {
+  const s = await api('/api/merchant/stats');
+  if (s) document.getElementById('payout-balance').textContent = s.balanceDisplay;
+}
+
+async function doPayout() {
+  const toAccountNumber = document.getElementById('payout-account').value.trim();
+  const amount = document.getElementById('payout-amount').value;
+  const description = document.getElementById('payout-desc').value.trim() || 'Merchant Payout';
+  if (!toAccountNumber || !amount) return showAlert('payout-alert', 'Account number and amount are required', 'error');
+
+  const res = await fetch('/api/merchant/withdraw', {
+    method: 'POST', headers: getHeaders(),
+    body: JSON.stringify({ toAccountNumber, amount, description }),
+  });
+  const data = await res.json();
+  if (!res.ok) return showAlert('payout-alert', data.error, 'error');
+  showAlert('payout-alert', `✅ ${data.message}. New balance: ${data.newBalance}`, 'success');
+  document.getElementById('payout-amount').value = '';
+  loadStats();
+}
+
+// ─── Settings ─────────────────────────────────────────────────────────────────
+async function loadSettings() {
+  await loadProfile();
+  if (!merchantProfile) return;
+  document.getElementById('s-biz-name').value = merchantProfile.businessName || '';
+  document.getElementById('s-biz-cat').value = merchantProfile.businessCategory || 'OTHER';
+  document.getElementById('s-gst').value = merchantProfile.gstNumber || '';
+  document.getElementById('s-delay').value = merchantProfile.settlementDelay || 24;
+  document.getElementById('s-address').value = merchantProfile.businessAddress || '';
+  document.getElementById('s-webhook').value = merchantProfile.webhookUrl || '';
+  document.getElementById('api-key-display').textContent = merchantProfile.apiKey || 'N/A';
+}
+
+async function saveProfile() {
+  const body = {
+    businessName: document.getElementById('s-biz-name').value.trim(),
+    businessCategory: document.getElementById('s-biz-cat').value,
+    gstNumber: document.getElementById('s-gst').value.trim(),
+    settlementDelay: document.getElementById('s-delay').value,
+    businessAddress: document.getElementById('s-address').value.trim(),
+  };
+  const res = await fetch('/api/merchant/profile', { method: 'PATCH', headers: getHeaders(), body: JSON.stringify(body) });
+  const data = await res.json();
+  if (!res.ok) return showAlert('profile-alert', data.error, 'error');
+  showAlert('profile-alert', '✅ Business profile updated.', 'success');
+  merchantProfile = data.profile;
+  document.getElementById('user-name-display').textContent = data.profile.businessName;
+  document.getElementById('payout-delay').textContent = data.profile.settlementDelay || 24;
+}
+
+async function saveWebhook() {
+  const webhookUrl = document.getElementById('s-webhook').value.trim();
+  const res = await fetch('/api/merchant/profile', { method: 'PATCH', headers: getHeaders(), body: JSON.stringify({ webhookUrl }) });
+  const data = await res.json();
+  if (!res.ok) return showAlert('webhook-alert', data.error, 'error');
+  showAlert('webhook-alert', '✅ Webhook URL saved.', 'success');
+}
+
+async function regenApiKey() {
+  if (!confirm('Regenerate your API key? The current key will stop working immediately.')) return;
+  const res = await fetch('/api/merchant/regen-api-key', { method: 'POST', headers: getHeaders() });
+  const data = await res.json();
+  if (!res.ok) { alert('Error: ' + data.error); return; }
+  document.getElementById('api-key-display').textContent = data.apiKey;
+  if (merchantProfile) merchantProfile.apiKey = data.apiKey;
+  showToast('API key regenerated');
+}
+
+function copyApiKey() {
+  copyText(document.getElementById('api-key-display').textContent);
+}
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+async function api(url) {
+  const res = await fetch(url, { headers: getHeaders() });
+  if (res.status === 401) { doLogout(); return null; }
+  if (res.status === 403) return null;
+  return res.json();
+}
+
+function getHeaders() {
+  return { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
+}
+
+function showAlert(id, msg, type) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+  setTimeout(() => { if (el) el.innerHTML = ''; }, 6000);
+}
+
+function showGlobalAlert(id, msg, type) { showAlert(id, msg, type); }
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// Close modals on backdrop click
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+function statusBadge(s) {
+  const map = { ACTIVE:'badge-teal', PAID:'badge-green', EXPIRED:'badge-gray', CANCELLED:'badge-red' };
+  return `<span class="badge ${map[s]||'badge-gray'}">${s}</span>`;
+}
+
+function fmtDate(d) {
+  if (!d) return '—';
+  return new Date(d).toLocaleString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+}
+
+function esc(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function copyText(text) {
+  navigator.clipboard.writeText(text).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+  });
+  showToast('Copied: ' + text);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('copy-toast');
+  t.textContent = '✓ ' + msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>
