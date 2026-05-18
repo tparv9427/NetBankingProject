@@ -296,7 +296,7 @@
     <div class="nav-sep"></div>
     <button class="nav-item" id="nav-settings" onclick="showPage('settings')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
-      <span>Settings &amp; API</span>
+      <span>My Profile</span>
     </button>
 
     <div class="sidebar-footer">
@@ -427,34 +427,30 @@
           <div id="payout-alert"></div>
         </div>
         <div class="card">
-          <div class="card-title" style="margin-bottom:12px">Payout Information</div>
+          <div class="card-title" style="margin-bottom:12px">How Payouts Work</div>
           <div style="display:flex;flex-direction:column;gap:12px">
             <div style="background:var(--surface);border-radius:8px;padding:14px;border:1px solid var(--border)">
-              <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Settlement Window</div>
-              <div style="font-size:13px;font-weight:500">T+<span id="payout-delay">24</span> hours</div>
-            </div>
-            <div style="background:var(--surface);border-radius:8px;padding:14px;border:1px solid var(--border)">
-              <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Payout Method</div>
-              <div style="font-size:13px;font-weight:500">Account-to-Account Transfer</div>
+              <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Transfer Method</div>
+              <div style="font-size:13px;font-weight:500">Instant Bank Transfer</div>
             </div>
             <div class="alert alert-info">
-              ℹ️ All payouts are processed through the double-entry ledger. Funds are debited from your merchant account and credited to the destination instantly.
+              ℹ️ Funds are transferred instantly from your merchant account to the destination account. Enter the recipient's account number and amount to proceed.
             </div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- ── SETTINGS ── -->
+    <!-- ── MY PROFILE ── -->
     <div class="page" id="page-settings">
       <div class="page-header">
-        <h1 class="page-title">Settings &amp; API Keys</h1>
-        <p class="page-subtitle">Manage your business profile, webhook configuration, and API credentials.</p>
+        <h1 class="page-title">My Business Profile</h1>
+        <p class="page-subtitle">Update your business details shown to customers.</p>
       </div>
 
-      <div class="grid-2">
+      <div style="max-width:520px">
         <div class="card">
-          <div class="card-title" style="margin-bottom:16px">Business Profile</div>
+          <div class="card-title" style="margin-bottom:16px">Business Details</div>
           <div class="form-group">
             <label>Business Name</label>
             <input type="text" id="s-biz-name" placeholder="Your Business Name"/>
@@ -471,47 +467,12 @@
               <option value="OTHER">Other</option>
             </select>
           </div>
-          <div class="form-row">
-            <div class="form-group">
-              <label>GST Number</label>
-              <input type="text" id="s-gst" placeholder="22AAAAA0000A1Z5"/>
-            </div>
-            <div class="form-group">
-              <label>Settlement Delay (hrs)</label>
-              <input type="number" id="s-delay" placeholder="24" min="0" max="168"/>
-            </div>
-          </div>
           <div class="form-group">
             <label>Business Address</label>
             <textarea id="s-address" rows="2" placeholder="123 Main St, City, State"></textarea>
           </div>
-          <button class="btn btn-primary" onclick="saveProfile()">Save Business Profile</button>
+          <button class="btn btn-primary" onclick="saveProfile()">Save Profile</button>
           <div id="profile-alert"></div>
-        </div>
-
-        <div>
-          <div class="card">
-            <div class="card-title" style="margin-bottom:14px">API Credentials</div>
-            <div style="font-size:11px;color:var(--muted);margin-bottom:8px">Your Merchant API Key</div>
-            <div class="api-key-box">
-              <div class="api-key-text" id="api-key-display">Loading...</div>
-              <button class="btn btn-outline btn-sm" onclick="copyApiKey()">Copy</button>
-            </div>
-            <button class="btn btn-warning btn-sm" onclick="regenApiKey()" style="width:auto">🔄 Regenerate Key</button>
-            <div class="alert alert-warning" style="margin-top:12px">
-              ⚠️ Regenerating your API key will immediately invalidate the old key. Update all integrations before regenerating.
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-title" style="margin-bottom:14px">Webhook Configuration</div>
-            <div class="form-group">
-              <label>Webhook Endpoint URL</label>
-              <input type="url" id="s-webhook" placeholder="https://yourdomain.com/webhooks/tpbanking"/>
-            </div>
-            <button class="btn btn-primary" onclick="saveWebhook()">Save Webhook URL</button>
-            <div id="webhook-alert"></div>
-          </div>
         </div>
       </div>
     </div>
@@ -707,9 +668,6 @@ async function loadStats() {
   document.getElementById('stat-incoming').textContent = s.incomingCount || 0;
   document.getElementById('dash-balance').textContent = s.balanceDisplay || '₹0.00';
   document.getElementById('payout-balance').textContent = s.balanceDisplay || '₹0.00';
-  if (merchantProfile) {
-    document.getElementById('payout-delay').textContent = merchantProfile.settlementDelay || 24;
-  }
 }
 
 // ─── Dashboard ───────────────────────────────────────────────────────────────
@@ -864,56 +822,27 @@ async function doPayout() {
   loadStats();
 }
 
-// ─── Settings ─────────────────────────────────────────────────────────────────
+// ─── Settings / Profile ───────────────────────────────────────────────────────
 async function loadSettings() {
   await loadProfile();
   if (!merchantProfile) return;
   document.getElementById('s-biz-name').value = merchantProfile.businessName || '';
   document.getElementById('s-biz-cat').value = merchantProfile.businessCategory || 'OTHER';
-  document.getElementById('s-gst').value = merchantProfile.gstNumber || '';
-  document.getElementById('s-delay').value = merchantProfile.settlementDelay || 24;
   document.getElementById('s-address').value = merchantProfile.businessAddress || '';
-  document.getElementById('s-webhook').value = merchantProfile.webhookUrl || '';
-  document.getElementById('api-key-display').textContent = merchantProfile.apiKey || 'N/A';
 }
 
 async function saveProfile() {
   const body = {
     businessName: document.getElementById('s-biz-name').value.trim(),
     businessCategory: document.getElementById('s-biz-cat').value,
-    gstNumber: document.getElementById('s-gst').value.trim(),
-    settlementDelay: document.getElementById('s-delay').value,
     businessAddress: document.getElementById('s-address').value.trim(),
   };
   const res = await fetch('/api/merchant/profile', { method: 'PATCH', headers: getHeaders(), body: JSON.stringify(body) });
   const data = await res.json();
   if (!res.ok) return showAlert('profile-alert', data.error, 'error');
-  showAlert('profile-alert', '✅ Business profile updated.', 'success');
+  showAlert('profile-alert', '✅ Profile updated successfully.', 'success');
   merchantProfile = data.profile;
   document.getElementById('user-name-display').textContent = data.profile.businessName;
-  document.getElementById('payout-delay').textContent = data.profile.settlementDelay || 24;
-}
-
-async function saveWebhook() {
-  const webhookUrl = document.getElementById('s-webhook').value.trim();
-  const res = await fetch('/api/merchant/profile', { method: 'PATCH', headers: getHeaders(), body: JSON.stringify({ webhookUrl }) });
-  const data = await res.json();
-  if (!res.ok) return showAlert('webhook-alert', data.error, 'error');
-  showAlert('webhook-alert', '✅ Webhook URL saved.', 'success');
-}
-
-async function regenApiKey() {
-  if (!confirm('Regenerate your API key? The current key will stop working immediately.')) return;
-  const res = await fetch('/api/merchant/regen-api-key', { method: 'POST', headers: getHeaders() });
-  const data = await res.json();
-  if (!res.ok) { alert('Error: ' + data.error); return; }
-  document.getElementById('api-key-display').textContent = data.apiKey;
-  if (merchantProfile) merchantProfile.apiKey = data.apiKey;
-  showToast('API key regenerated');
-}
-
-function copyApiKey() {
-  copyText(document.getElementById('api-key-display').textContent);
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
