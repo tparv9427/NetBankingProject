@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Figure 4.1 – ER Diagram</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #fff;
+      padding: 30px 30px 44px;
+      color: #111;
+    }
+    h1 { font-size: 16px; font-weight: 800; text-align: center; margin-bottom: 3px; }
+    .sub { font-size: 10.5px; color: #666; text-align: center; margin-bottom: 24px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+      max-width: 830px;
+      margin: 0 auto 18px;
+    }
+
+    /* Table card */
+    .tbl {
+      border: 1.5px solid #222;
+      border-radius: 0;
+      font-size: 10.5px;
+      overflow: hidden;
+    }
+    .tbl-head {
+      background: #111;
+      color: #fff;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+    .tbl-head small {
+      display: block;
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      opacity: 0.65;
+      margin-top: 1px;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      padding: 0 8px;
+      height: 22px;
+      border-top: 1px solid #ccc;
+      gap: 6px;
+    }
+    .row:first-child { border-top: none; }
+    .row.pk-row { background: #f5f5f5; }
+
+    .key {
+      font-size: 8px;
+      font-weight: 800;
+      width: 18px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .col-name {
+      flex: 1;
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .col-type {
+      font-family: 'Courier New', monospace;
+      font-size: 9px;
+      color: #666;
+      text-align: right;
+    }
+    .col-constraint {
+      font-size: 7.5px;
+      font-weight: 700;
+      color: #555;
+      text-align: right;
+      min-width: 28px;
+    }
+
+    .tbl-note {
+      padding: 4px 8px;
+      font-size: 8.5px;
+      color: #555;
+      border-top: 1px dashed #bbb;
+      line-height: 1.5;
+    }
+
+    .span2 { grid-column: span 2; }
+
+    /* Relationships */
+    .rels {
+      max-width: 830px;
+      margin: 0 auto;
+    }
+    .rels h2 {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #333;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #ddd;
+      padding-bottom: 4px;
+    }
+    .rel-list { list-style: none; padding: 0; }
+    .rel-list li {
+      font-size: 10.5px;
+      line-height: 1.7;
+      padding: 3px 0;
+      border-bottom: 1px dotted #e0e0e0;
+      display: flex;
+      gap: 8px;
+    }
+    .rel-card {
+      font-size: 9px;
+      font-weight: 800;
+      border: 1px solid #333;
+      padding: 0 5px;
+      border-radius: 2px;
+      flex-shrink: 0;
+      height: 16px;
+      line-height: 16px;
+    }
+    .rel-fk {
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+    }
+    .rel-desc { color: #666; font-size: 10px; }
+
+    /* Legend */
+    .legend {
+      max-width: 830px;
+      margin: 14px auto 0;
+      display: flex;
+      gap: 16px;
+      font-size: 9.5px;
+      color: #555;
+      border-top: 1px solid #ddd;
+      padding-top: 8px;
+    }
+    .legend b { color: #111; }
+
+    .caption {
+      text-align: center;
+      font-size: 11px;
+      color: #555;
+      font-style: italic;
+      margin-top: 14px;
+    }
+    .caption strong { font-style: normal; color: #111; }
+  </style>
+</head>
+<body>
+
+  <h1>TPBanking — Entity-Relationship Diagram</h1>
+  <p class="sub">5 tables · All primary keys, foreign keys, constraints, and domain boundaries</p>
+
+  <div class="grid">
+
+    <!-- ─── users ─── -->
+    <div class="tbl span2" style="grid-column:1/3; max-width:520px; justify-self:center; width:100%;">
+      <div class="tbl-head">users <small>Accounts Domain</small></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr;">
+        <div>
+          <div class="row pk-row"><span class="key">PK</span><span class="col-name">id</span><span class="col-type">UUID</span><span class="col-constraint">NN</span></div>
+          <div class="row"><span class="key"></span><span class="col-name">fullName</span><span class="col-type">STRING</span><span class="col-constraint">NN</span></div>
+          <div class="row"><span class="key">UQ</span><span class="col-name">email</span><span class="col-type">STRING</span><span class="col-constraint">NN, UQ</span></div>
+          <div class="row"><span class="key"></span><span class="col-name">phone</span><span class="col-type">STRING</span><span class="col-constraint">NN</span></div>
+          <div class="row"><span class="key"></span><span class="col-name">passwordHash</span><span class="col-type">STRING</span><span class="col-constraint">NN</span></div>
+        </div>
+        <div style="border-left:1px solid #ccc;">
+          <div class="row"><span class="key"></span><span class="col-name">role</span><span class="col-type">ENUM</span><span class="col-constraint">NN</span></div>
+          <div class="row"><span class="key"></span><span class="col-name">kycStatus</span><span class="col-type">ENUM</span><span class="col-constraint">NN</span></div>
+          <div class="row"><span class="key"></span><span class="col-name">kycNotes</span><span class="col-type">TEXT</span><span class="col-constraint">NULL</span></div>
+          <div class="row"><span class="key"></span><span class="col-name">createdAt</span><span class="col-type">DATETIME</span><span class="col-constraint"></span></div>
+          <div class="row"><span class="key"></span><span class="col-name">updatedAt</span><span class="col-type">DATETIME</span><span class="col-constraint"></span></div>
+        </div>
+      </div>
+      <div class="tbl-note">role: USER | MERCHANT | ADMIN · kycStatus: PENDING | APPROVED | REJECTED</div>
+    </div>
+
+    <!-- ─── merchant_profiles ─── -->
+    <div class="tbl" style="grid-row: 1 / 3;">
+      <div class="tbl-head">merchant_profiles <small>Payment Gateway Domain</small></div>
+      <div class="row pk-row"><span class="key">PK</span><span class="col-name">id</span><span class="col-type">UUID</span><span class="col-constraint">NN</span></div>
+      <div class="row"><span class="key">FK</span><span class="col-name">userId</span><span class="col-type">UUID</span><span class="col-constraint">NN, UQ</span></div>
+      <div class="row"><span class="key"></span><span class="col-name">businessName</span><span class="col-type">STRING</span><span class="col-constraint">NN</span></div>
+      <div class="row"><span class="key"></span><span class="col-name">businessCategory</span><span class="col-type">ENUM</span><span class="col-constraint">NN</span></div>
+      <div class="row"><span class="key"></span><span class="col-name">gstNumber</span><span class="col-type">STRING</span><span class="col-constraint">NULL</span></div>
+      <div class="row"><span class="key"></span><span class="col-name">businessAddress</span><span class="col-type">TEXT</span><span class="col-constraint">NULL</span></div>
+      <div class="row"><span class="key"></span><span class="col-name">webhookUrl</span><span class="col-type">STRING</span><span class="col-constraint">NULL</span></div>
+      <div class="row"><span class="key">UQ</span><span class="col-name">apiKey</span><span class="col-type">STRING</span><span class="col-constraint">NN, UQ</span></div>
+      <div class="row"><span class="key"></span><span class="col-name">status</span><span class="col-type">ENUM</span><span class="col-constraint">NN</span></div>
+      <div class="row"><span class="key"></span><span class="col-name">totalVolumeCents</span><span class="col-type">INTEGER</span><span class="col-constraint">NN</span></div>
+      <div class="row"><span class="key"></span><span class="col-name">settlementDelay</span><span class="col-type">INTEGER</span><span class="col-constraint">NN</span></div>
+      <div class="row"><span class="key"></span><span class="col-name">createdAt</span><span class="col-type">DATETIME</span><span class="col-constraint"></span></div>
+      <div class="row"><span class="key"></span><span class="col-name">updatedAt</span><span class="col-type">DATETIME</span><span class="col-constraint"></span></div>
+      <div class="tbl-note">status: ACTIVE | SUSPENDED<br>category: RETAIL | FOOD | SERVICES | TECHNOLOGY | HEALTHCARE | EDUCATION | OTHER</div>
+    </div>
+
+    <!-- ─── accounts ─── -->
+    <div class="tbl">
+      <div class="tbl-head">accounts <small>Accounts Domain</small></div>
+      <div class="row pk-row"><span class="key">PK</span><span class="col-name">id</span><span class="col-type">UUID</span><span class="col-constraint">NN</span></div>
+      <div class="row"><span class="key">FK</span><span class="col-name">userId</span><span class="col-type">UUID</span><span class="col-constraint">NN</span></div>
+      <div class="row"><span class="key">UQ</span><span class="col-name">accountNumber</span><span class="col-type">STRING</span><span class="col-constraint">NN, UQ</span></div>
+      <div class="row"><span class="key"></span><span class="col-name">type</span><span class="col-type">ENUM</span><span class="col-constraint">NN</span></div>
+      <div class="row"><span class="key"></span><span class="col-name">status</span><span class="col-type">ENUM</span><span class="col-constraint">NN</span></div>
+      <div class="row"><span class="key"></span><span class="col-name">createdAt</span><span class="col-type">DATETIME</span><span class="col-constraint"></span></div>
+      <div class="row"><span class="key"></span><span class="col-name">updatedAt</span><span class="col-type">DATETIME</span><span class="col-constraint"></span></div>
+      <div class="tbl-note">type: CHECKING | MERCHANT<br>status: ACTIVE | FROZEN | CLOSED</div>
+    </div>
+
+    <!-- ─── ledger_entries ─── -->
+    <div class="tbl">
+      <div class="tbl-head">ledger_entries [IMMUTABLE] <small>Ledger Domain — Source of Truth</small></div>
+      <div class="row pk-row"><span class="key">PK</span><span class="col-name">id</span><span class="col-type">UUID</span><span class="col-constraint">NN</span></div>
+      <div class="row"><span class="key">IDX</span><span class="col-name">transactionRef</span><span class="col-type">STRING</span><span class="col-constraint">NN</span></div>
+      <div class="row"><span class="key">FK</span><span class="col-name">accountId</span><span class="col-type">UUID</span><span class="col-constraint">NN</span></div>
+      <div class="row"><span class="key"></span><span class="col-name">entryType</span><span class="col-type">ENUM</span><span class="col-constraint">NN</span></div>
+      <div class="row"><span class="key"></span><span class="col-name">amount</span><span class="col-type">INTEGER</span><span class="col-constraint">NN</span></div>
+      <div class="row"><span class="key"></span><span class="col-name">description</span><span class="col-type">STRING</span><span class="col-constraint">NN</span></div>
+      <div class="row"><span class="key"></span><span class="col-name">balanceAfter</span><span class="col-type">INTEGER</span><span class="col-constraint">NN</span></div>
+      <div class="row"><span class="key"></span><span class="col-name">createdAt</span><span class="col-type">DATETIME</span><span class="col-constraint"></span></div>
+      <div class="tbl-note">entryType: DEBIT | CREDIT · amount/balanceAfter in cents<br>No updatedAt — hooks throw on UPDATE or DELETE</div>
+    </div>
+
+    <!-- ─── payment_links ─── -->
+    <div class="tbl">
+      <div class="tbl-head">payment_links <small>Payment Gateway Domain</small></div>
+      <div class="row pk-row"><span class="key">PK</span><span class="col-name">id</span><span class="col-type">UUID</span><span class="col-constraint">NN</span></div>
+      <div class="row"><span class="key">FK</span><span class="col-name">merchantId</span><span class="col-type">UUID</span><span class="col-constraint">NN</span></div>
+      <div class="row"><span class="key"></span><span class="col-name">title</span><span class="col-type">STRING</span><span class="col-constraint">NN</span></div>
+      <div class="row"><span class="key"></span><span class="col-name">description</span><span class="col-type">TEXT</span><span class="col-constraint">NULL</span></div>
+      <div class="row"><span class="key"></span><span class="col-name">amountCents</span><span class="col-type">INTEGER</span><span class="col-constraint">NN</span></div>
+      <div class="row"><span class="key"></span><span class="col-name">currency</span><span class="col-type">STRING</span><span class="col-constraint">NN</span></div>
+      <div class="row"><span class="key"></span><span class="col-name">status</span><span class="col-type">ENUM</span><span class="col-constraint">NN</span></div>
+      <div class="row"><span class="key">FK</span><span class="col-name">paidByUserId</span><span class="col-type">UUID</span><span class="col-constraint">NULL</span></div>
+      <div class="row"><span class="key"></span><span class="col-name">paidAt</span><span class="col-type">DATE</span><span class="col-constraint">NULL</span></div>
+      <div class="row"><span class="key"></span><span class="col-name">expiresAt</span><span class="col-type">DATE</span><span class="col-constraint">NULL</span></div>
+      <div class="row"><span class="key">UQ</span><span class="col-name">linkCode</span><span class="col-type">STRING</span><span class="col-constraint">NN, UQ</span></div>
+      <div class="row"><span class="key"></span><span class="col-name">createdAt</span><span class="col-type">DATETIME</span><span class="col-constraint"></span></div>
+      <div class="row"><span class="key"></span><span class="col-name">updatedAt</span><span class="col-type">DATETIME</span><span class="col-constraint"></span></div>
+      <div class="tbl-note">status: ACTIVE | PAID | EXPIRED | CANCELLED<br>paidByUserId: nullable FK, set on payment completion</div>
+    </div>
+
+  </div>
+
+  <!-- Relationships -->
+  <div class="rels">
+    <h2>Foreign Key Relationships</h2>
+    <ul class="rel-list">
+      <li><span class="rel-card">1 : N</span><span class="rel-fk">users.id → accounts.userId</span><span class="rel-desc">— One user owns multiple accounts</span></li>
+      <li><span class="rel-card">1 : N</span><span class="rel-fk">accounts.id → ledger_entries.accountId</span><span class="rel-desc">— Each account has many ledger entries</span></li>
+      <li><span class="rel-card">1 : 1</span><span class="rel-fk">users.id → merchant_profiles.userId</span><span class="rel-desc">— One merchant user has one business profile (userId is UNIQUE)</span></li>
+      <li><span class="rel-card">1 : N</span><span class="rel-fk">merchant_profiles.id → payment_links.merchantId</span><span class="rel-desc">— One merchant creates many payment links</span></li>
+      <li><span class="rel-card">0..N</span><span class="rel-fk">users.id → payment_links.paidByUserId</span><span class="rel-desc">— Optional FK, set only when a user completes payment</span></li>
+    </ul>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <div><b>PK</b> = Primary Key</div>
+    <div><b>FK</b> = Foreign Key</div>
+    <div><b>UQ</b> = Unique</div>
+    <div><b>IDX</b> = Indexed</div>
+    <div><b>NN</b> = Not Null</div>
+    <div><b>NULL</b> = Nullable</div>
+    <div>All PKs are UUID v4 · Monetary fields stored as INTEGER cents</div>
+  </div>
+
+  <p class="caption"><strong>Figure 4.1:</strong> TPBanking Platform — Complete Entity-Relationship Diagram</p>
+
+</body>
+</html>

@@ -13,6 +13,13 @@ import bankingRoutes from './routes/banking.routes';
 import merchantRoutes from './routes/merchant.routes';
 import payRoutes from './routes/pay.routes';
 
+// Admin-portal API routes (shared with admin.server.ts)
+import adminAuthRoutes from './admin/routes/auth.routes';
+import adminUserRoutes from './admin/routes/users.routes';
+import adminKycRoutes from './admin/routes/kyc.routes';
+import adminLedgerRoutes from './admin/routes/ledger.routes';
+import adminStatsRoutes from './admin/routes/stats.routes';
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -27,6 +34,13 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/banking', bankingRoutes);
 app.use('/api/merchant', merchantRoutes);
 app.use('/api/pay', payRoutes);
+
+// ─── Admin Portal API Routes ────────────────────────────────────────────────
+app.use('/admin-api/auth', adminAuthRoutes);
+app.use('/admin-api/kyc', adminKycRoutes);
+app.use('/admin-api/users', adminUserRoutes);
+app.use('/admin-api/ledger', adminLedgerRoutes);
+app.use('/admin-api/stats', adminStatsRoutes);
 
 // ─── Portal Routes ──────────────────────────────────────────────────────────
 // Merchant portal is a separate SPA at /merchant
@@ -55,7 +69,10 @@ app.get('*', (_req, res) => {
 
 // ─── Boot ────────────────────────────────────────────────────────────────────
 async function bootstrap() {
+  // Temporarily disable FK checks so ALTER TABLE can drop/recreate
+  await sequelize.query('PRAGMA foreign_keys = OFF;');
   await sequelize.sync({ alter: true });
+  await sequelize.query('PRAGMA foreign_keys = ON;');
   console.log('✅ Database synced (including merchant tables)');
 
   app.listen(PORT, () => {

@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>TPBanking – System Architecture Flowchart</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 20px 60px;
+    }
+
+    .chart {
+      width: 820px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    /* ── Title ─────────────────────────────────── */
+    .chart-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0a1628;
+      text-align: center;
+      margin-bottom: 28px;
+      letter-spacing: -0.3px;
+    }
+    .chart-title span { color: #1565c0; }
+
+    /* ── Layer label ────────────────────────────── */
+    .layer-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #888;
+      align-self: flex-start;
+      margin-bottom: 6px;
+      padding-left: 4px;
+    }
+
+    /* ── Generic box ────────────────────────────── */
+    .box {
+      border-radius: 10px;
+      padding: 14px 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+      border: 1.5px solid rgba(0,0,0,0.08);
+    }
+    .box-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .box ul {
+      padding-left: 14px;
+      font-size: 11.5px;
+      line-height: 1.7;
+      color: inherit;
+      opacity: 0.92;
+    }
+    .box .route {
+      font-family: 'Courier New', monospace;
+      font-size: 10.5px;
+      opacity: 0.75;
+      margin-top: 4px;
+      display: block;
+    }
+
+    /* ── Arrow ──────────────────────────────────── */
+    .arrow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 2px 0;
+    }
+    .arrow-line {
+      width: 2px;
+      height: 22px;
+      background: #555;
+    }
+    .arrow-head {
+      width: 0; height: 0;
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-top: 10px solid #555;
+    }
+    .arrow-label {
+      font-size: 9.5px;
+      color: #777;
+      font-style: italic;
+      margin-bottom: 2px;
+    }
+
+    /* ── Fan arrows (3 → 1 and 1 → 3) ──────────── */
+    .fan-down {
+      width: 820px;
+      height: 36px;
+      position: relative;
+    }
+    .fan-down svg { width: 100%; height: 100%; }
+
+    /* ══ ROW 1: Clients ════════════════════════════ */
+    .row-clients {
+      display: flex;
+      gap: 14px;
+      width: 100%;
+    }
+    .client-box {
+      flex: 1;
+      text-align: center;
+      padding: 14px 10px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+      border: 2px solid;
+    }
+    .client-box .icon { font-size: 22px; margin-bottom: 4px; }
+    .client-box .name { font-size: 13px; font-weight: 700; }
+    .client-box .sub  { font-size: 10.5px; opacity: 0.7; }
+
+    .client-user     { background: #e8f0fe; border-color: #1565c0; color: #0d3a8a; }
+    .client-merchant { background: #ede7f6; border-color: #4527a0; color: #2d1b69; }
+    .client-admin    { background: #f5f5f5; border-color: #546e7a; color: #37474f; }
+
+    /* ══ ROW 2: Platform Gateway ═══════════════════ */
+    .gateway-box {
+      width: 100%;
+      background: linear-gradient(135deg, #00695c, #00897b);
+      color: #fff;
+      border-radius: 10px;
+      padding: 16px 22px;
+      box-shadow: 0 3px 12px rgba(0,137,123,0.30);
+      text-align: center;
+      border: none;
+    }
+    .gateway-box .g-title {
+      font-size: 15px; font-weight: 800; margin-bottom: 5px;
+    }
+    .gateway-box .g-sub {
+      font-size: 11.5px; opacity: 0.88;
+    }
+    .g-pills {
+      display: flex; gap: 10px; justify-content: center; margin-top: 8px; flex-wrap: wrap;
+    }
+    .g-pill {
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 20px;
+      padding: 3px 12px;
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+
+    /* ══ ROW 3: Domain Columns ═════════════════════ */
+    .row-domains {
+      display: flex;
+      gap: 14px;
+      width: 100%;
+    }
+    .domain-box {
+      flex: 1;
+      border-radius: 10px;
+      padding: 14px 15px;
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.18);
+      border: none;
+    }
+    .domain-accounts  { background: linear-gradient(160deg, #1565c0, #1976d2); }
+    .domain-banking   { background: linear-gradient(160deg, #4527a0, #5e35b1); }
+    .domain-gateway   { background: linear-gradient(160deg, #00695c, #00897b); }
+
+    .domain-box .box-title { color: #fff; font-size: 12.5px; }
+    .domain-box ul { color: rgba(255,255,255,0.90); font-size: 11px; line-height: 1.75; }
+    .domain-box .route { color: rgba(255,255,255,0.65); font-size: 10px; }
+
+    /* ══ ROW 4: Ledger ══════════════════════════════ */
+    .ledger-box {
+      width: 100%;
+      background: #fffde7;
+      border: 2.5px solid #f9a825;
+      border-radius: 12px;
+      padding: 18px 22px;
+      box-shadow: 0 4px 16px rgba(249,168,37,0.20);
+    }
+    .ledger-box .ledger-title {
+      font-size: 15px; font-weight: 800; color: #e65100;
+      margin-bottom: 12px; text-align: center;
+    }
+    .ledger-inner {
+      display: flex; gap: 24px;
+    }
+    .ledger-col {
+      flex: 1;
+    }
+    .ledger-col ul {
+      list-style: none; padding: 0;
+      font-size: 11.5px; color: #4a3600; line-height: 1.8;
+    }
+    .ledger-col ul li::before { content: "▸ "; color: #f9a825; font-weight: 700; }
+    .state-machine {
+      background: #fff3e0;
+      border: 1px solid #ffcc02;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #e65100;
+      text-align: center;
+      margin-top: 8px;
+      letter-spacing: 0.3px;
+    }
+
+    /* ══ ROW 5: Settlement + Compliance ════════════ */
+    .row-support {
+      display: flex;
+      gap: 14px;
+      width: 100%;
+      align-items: stretch;
+    }
+    .settle-box {
+      flex: 1;
+      background: linear-gradient(160deg, #1b5e20, #2e7d32);
+      color: #fff;
+      border-radius: 10px;
+      padding: 14px 16px;
+      box-shadow: 0 3px 10px rgba(46,125,50,0.25);
+    }
+    .comply-box {
+      flex: 1;
+      background: linear-gradient(160deg, #bf360c, #e64a19);
+      color: #fff;
+      border-radius: 10px;
+      padding: 14px 16px;
+      box-shadow: 0 3px 10px rgba(230,74,25,0.25);
+    }
+    .settle-box .box-title,
+    .comply-box .box-title { color: #fff; font-size: 12.5px; }
+    .settle-box ul,
+    .comply-box ul { color: rgba(255,255,255,0.90); font-size: 11px; line-height: 1.75; }
+
+    .bidir-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      flex-shrink: 0;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 18px;
+      color: #888;
+    }
+    .bidir-label {
+      font-size: 9px;
+      color: #999;
+      text-align: center;
+      font-style: italic;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+    }
+
+    /* ══ ROW 6: Database ════════════════════════════ */
+    .db-box {
+      width: 100%;
+      background: #f5f5f5;
+      border: 2px solid #90a4ae;
+      border-radius: 10px;
+      padding: 14px 22px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .db-box .db-title {
+      font-size: 14px; font-weight: 700; color: #37474f; margin-bottom: 5px;
+    }
+    .db-box .db-sub {
+      font-size: 11px; color: #607d8b;
+    }
+    .db-tables {
+      display: flex; gap: 10px; justify-content: center; margin-top: 8px;
+    }
+    .db-table {
+      background: #fff;
+      border: 1px solid #cfd8dc;
+      border-radius: 6px;
+      padding: 3px 12px;
+      font-size: 10.5px;
+      font-family: 'Courier New', monospace;
+      color: #37474f;
+      font-weight: 700;
+    }
+
+    /* ══ Invariants sidebar ═════════════════════════ */
+    .sidebar-invariants {
+      position: fixed;
+      right: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 148px;
+      background: #0a1628;
+      border-radius: 12px;
+      padding: 16px 14px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+      color: #fff;
+    }
+    .sidebar-invariants .si-title {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #f9a825;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .si-item {
+      font-size: 10.5px;
+      line-height: 1.6;
+      color: #cfd8dc;
+      display: flex;
+      align-items: flex-start;
+      gap: 5px;
+      margin-bottom: 5px;
+    }
+    .si-check { color: #4caf50; font-weight: 700; flex-shrink: 0; }
+
+    /* ══ Figure caption ═════════════════════════════ */
+    .caption {
+      font-size: 12px;
+      color: #555;
+      text-align: center;
+      margin-top: 18px;
+      font-style: italic;
+    }
+    .caption strong { font-style: normal; font-weight: 700; color: #333; }
+  </style>
+</head>
+<body>
+
+<div class="chart">
+
+  <!-- ── Title ── -->
+  <div class="chart-title"><span>TPBanking Platform</span> — System Architecture Flowchart</div>
+
+  <!-- ══ ROW 1: Clients ══ -->
+  <div class="layer-label">▸ Client Layer</div>
+  <div class="row-clients">
+    <div class="client-box client-user">
+      <div class="icon">👤</div>
+      <div class="name">User Portal</div>
+      <div class="sub">SPA · /user-portal</div>
+    </div>
+    <div class="client-box client-merchant">
+      <div class="icon">🏪</div>
+      <div class="name">Merchant Portal</div>
+      <div class="sub">SPA · /merchant</div>
+    </div>
+    <div class="client-box client-admin">
+      <div class="icon">🛡️</div>
+      <div class="name">Admin Portal</div>
+      <div class="sub">SPA · /admin</div>
+    </div>
+  </div>
+
+  <!-- Arrow -->
+  <svg width="820" height="32" viewBox="0 0 820 32">
+    <line x1="137" y1="0" x2="410" y2="28" stroke="#555" stroke-width="1.5"/>
+    <line x1="410" y1="0" x2="410" y2="28" stroke="#555" stroke-width="1.5"/>
+    <line x1="683" y1="0" x2="410" y2="28" stroke="#555" stroke-width="1.5"/>
+    <polygon points="404,22 416,22 410,32" fill="#555"/>
+  </svg>
+
+  <!-- ══ ROW 2: Platform Gateway ══ -->
+  <div class="gateway-box box">
+    <div class="g-title">🔐 PLATFORM GATEWAY</div>
+    <div class="g-pills">
+      <span class="g-pill">JWT Authentication</span>
+      <span class="g-pill">Rate Limiting</span>
+      <span class="g-pill">CORS Policy</span>
+      <span class="g-pill">Request Routing</span>
+      <span class="g-pill">Role Enforcement</span>
+    </div>
+  </div>
+
+  <!-- Fan arrows -->
+  <svg width="820" height="36" viewBox="0 0 820 36">
+    <line x1="410" y1="0" x2="137" y2="34" stroke="#555" stroke-width="1.5"/>
+    <line x1="410" y1="0" x2="410" y2="34" stroke="#555" stroke-width="1.5"/>
+    <line x1="410" y1="0" x2="683" y2="34" stroke="#555" stroke-width="1.5"/>
+    <polygon points="131,26 143,26 137,36" fill="#555"/>
+    <polygon points="404,26 416,26 410,36" fill="#555"/>
+    <polygon points="677,26 689,26 683,36" fill="#555"/>
+  </svg>
+
+  <!-- ══ ROW 3: Domain columns ══ -->
+  <div class="layer-label">▸ Domain Layer</div>
+  <div class="row-domains">
+    <div class="domain-box domain-accounts">
+      <div class="box-title">👥 ACCOUNTS DOMAIN</div>
+      <ul>
+        <li>User Identity &amp; KYC Management</li>
+        <li>Account Lifecycle (CHECKING / MERCHANT)</li>
+        <li>Status: ACTIVE / FROZEN / CLOSED</li>
+        <li>User Registration &amp; Login</li>
+      </ul>
+      <span class="route">/api/auth</span>
+    </div>
+    <div class="domain-box domain-banking">
+      <div class="box-title">🏦 BANKING CORE</div>
+      <ul>
+        <li>Deposit &amp; Withdrawal Orchestration</li>
+        <li>Peer-to-Peer Transfer Logic</li>
+        <li>Limit &amp; Balance Validation</li>
+        <li>Real-time Balance Derivation</li>
+      </ul>
+      <span class="route">/api/banking</span>
+    </div>
+    <div class="domain-box domain-gateway">
+      <div class="box-title">💳 PAYMENT GATEWAY</div>
+      <ul>
+        <li>Merchant Authentication &amp; Onboarding</li>
+        <li>Payment Intent Creation</li>
+        <li>Cryptographically Signed Checkout</li>
+        <li>Payout Processing</li>
+      </ul>
+      <span class="route">/api/merchant · /api/pay</span>
+    </div>
+  </div>
+
+  <!-- Converging arrows -->
+  <svg width="820" height="36" viewBox="0 0 820 36">
+    <line x1="137" y1="0" x2="410" y2="34" stroke="#555" stroke-width="1.5"/>
+    <line x1="410" y1="0" x2="410" y2="34" stroke="#555" stroke-width="1.5"/>
+    <line x1="683" y1="0" x2="410" y2="34" stroke="#555" stroke-width="1.5"/>
+    <polygon points="404,26 416,26 410,36" fill="#555"/>
+  </svg>
+
+  <!-- ══ ROW 4: Ledger ══ -->
+  <div class="ledger-box">
+    <div class="ledger-title">⭐ LEDGER DOMAIN — Single Source of Truth</div>
+    <div class="ledger-inner">
+      <div class="ledger-col">
+        <ul>
+          <li>Double-Entry Accounting (DEBIT + CREDIT pairs)</li>
+          <li>Immutable Records — beforeUpdate / beforeDestroy hooks THROW</li>
+          <li>Balances are never stored — always derived at runtime</li>
+          <li>transactionRef links each DEBIT ↔ CREDIT pair</li>
+        </ul>
+      </div>
+      <div class="ledger-col">
+        <div class="state-machine">Transaction State Machine</div>
+        <div class="state-machine" style="margin-top:8px; font-size:13px; background:#fff8e1; border-color:#f9a825;">
+          INITIATED &nbsp;→&nbsp; POSTED &nbsp;→&nbsp; SETTLED
+        </div>
+        <ul style="margin-top:10px;">
+          <li>balanceAfter stored per ledger row (cents)</li>
+          <li>Amounts stored as integers (no float errors)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Arrow down -->
+  <div class="arrow">
+    <div class="arrow-label">atomic commit</div>
+    <div class="arrow-line"></div>
+    <div class="arrow-head"></div>
+  </div>
+
+  <!-- ══ ROW 5: Settlement + Compliance ══ -->
+  <div class="row-support">
+    <div class="settle-box">
+      <div class="box-title">✅ SETTLEMENT ENGINE</div>
+      <ul>
+        <li>Atomic Database Commits</li>
+        <li>Idempotency Key Enforcement</li>
+        <li>Counter-balancing Reversals</li>
+        <li>Duplicate Request Protection</li>
+      </ul>
+    </div>
+
+    <div class="bidir-arrow">
+      <div style="font-size:22px; color:#888;">⇄</div>
+      <div class="bidir-label">observes</div>
+    </div>
+
+    <div class="comply-box">
+      <div class="box-title">🔍 COMPLIANCE DOMAIN</div>
+      <ul>
+        <li>Velocity &amp; Frequency Checks</li>
+        <li>Anti-Fraud Monitoring</li>
+        <li>Audit Trail Generation</li>
+        <li>Non-Blocking Observer Pattern</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Arrow down -->
+  <div class="arrow">
+    <div class="arrow-label">Sequelize ORM</div>
+    <div class="arrow-line"></div>
+    <div class="arrow-head"></div>
+  </div>
+
+  <!-- ══ ROW 6: Database ══ -->
+  <div class="layer-label">▸ Persistence Layer</div>
+  <div class="db-box">
+    <div class="db-title">🗄️ SQLite Database — banking.sqlite</div>
+    <div class="db-sub">Sequelize ORM · UUID Primary Keys · Integer Cent Amounts</div>
+    <div class="db-tables">
+      <div class="db-table">users</div>
+      <div class="db-table">accounts</div>
+      <div class="db-table">ledger_entries</div>
+      <div class="db-table">merchants</div>
+      <div class="db-table">payment_links</div>
+    </div>
+  </div>
+
+  <div class="caption"><strong>Figure 2.1:</strong> TPBanking Platform — High-Level System Architecture Flowchart</div>
+
+</div>
+
+<!-- ══ Sidebar Invariants ══ -->
+<div class="sidebar-invariants">
+  <div class="si-title">Invariants</div>
+  <div class="si-item"><span class="si-check">✓</span> Ledger-First Accounting</div>
+  <div class="si-item"><span class="si-check">✓</span> Derived Balances Only</div>
+  <div class="si-item"><span class="si-check">✓</span> Immutable Records</div>
+  <div class="si-item"><span class="si-check">✓</span> No Cross-Domain DB Joins</div>
+  <div class="si-item"><span class="si-check">✓</span> Universal Idempotency</div>
+  <div class="si-item"><span class="si-check">✓</span> No Direct Balance Mutation</div>
+  <div class="si-item"><span class="si-check">✓</span> Gateway ≠ Money Owner</div>
+  <div class="si-item"><span class="si-check">✓</span> Security Before Convenience</div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Figure 7.1 — Deployment Architecture Diagram</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #fff;
+      padding: 40px;
+      color: #111;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h1 { font-size: 18px; font-weight: 800; margin-bottom: 5px; }
+    .sub { font-size: 11px; color: #666; margin-bottom: 30px; }
+
+    .arch-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        max-width: 800px;
+        gap: 20px;
+    }
+
+    .group {
+        border: 1px dashed #aaa;
+        padding: 20px;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        background: #fdfdfd;
+        position: relative;
+    }
+    .group-label {
+        position: absolute;
+        top: -10px;
+        left: 20px;
+        background: #fff;
+        padding: 0 10px;
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: #888;
+    }
+
+    .box {
+        border: 1.5px solid #222;
+        padding: 12px;
+        text-align: center;
+        font-size: 11px;
+        font-weight: 600;
+        background: #fff;
+        min-width: 140px;
+    }
+
+    .connector {
+        width: 2px;
+        height: 20px;
+        background: #222;
+        position: relative;
+    }
+    .connector::after {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 50%;
+        transform: translateX(-50%);
+        border-left: 6px solid transparent;
+        border-right: 6px solid transparent;
+        border-top: 8px solid #222;
+    }
+
+    .caption {
+      margin-top: 40px;
+      font-size: 12px;
+      color: #555;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>TPBanking — Deployment Architecture</h1>
+  <p class="sub">Figure 7.1 · Production Topology and Scaling Strategy</p>
+
+  <div class="arch-container">
+    <div class="box" style="border-radius: 20px; background: #eee;">External Users / Clients</div>
+    
+    <div class="connector"></div>
+    
+    <div class="box">Load Balancer (Nginx / CloudFront)</div>
+
+    <div class="connector"></div>
+
+    <div class="group">
+        <div class="group-label">Application Tier (Scalable)</div>
+        <div class="box">App Server 1<br><small>Modular Monolith</small></div>
+        <div class="box">App Server 2<br><small>Modular Monolith</small></div>
+        <div class="box">App Server N<br><small>Modular Monolith</small></div>
+    </div>
+
+    <div class="connector"></div>
+
+    <div class="group">
+        <div class="group-label">Persistence & Queue Layer</div>
+        <div class="box" style="border-style: double;">PostgreSQL Cluster<br><small>(Primary + Standby)</small></div>
+        <div class="box" style="border-style: dashed;">Background Worker<br><small>(Webhooks / Settlement)</small></div>
+    </div>
+
+    <div class="connector"></div>
+
+    <div class="box" style="border-radius: 4px;">Public Cloud (AWS / Azure / On-Premises)</div>
+  </div>
+
+  <p class="caption"><strong>Figure 7.1:</strong> Highly available deployment topology with dedicated persistence and worker layers.</p>
+
+</body>
+</html>

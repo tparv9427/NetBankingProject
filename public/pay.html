@@ -79,7 +79,21 @@ let linkData = null;
 
 async function init() {
   if (!linkCode || linkCode === 'pay') {
-    showContent(`<div style="text-align:center;padding:20px;color:var(--muted)">Invalid payment link.</div>`);
+    showContent(`
+      <div style="text-align:center;margin-bottom:18px">
+        <div style="font-size:40px;margin-bottom:10px">💳</div>
+        <div style="font-size:15px;font-weight:600;margin-bottom:4px">Enter Payment Code</div>
+        <div style="font-size:12px;color:var(--muted)">Paste the code shared by the merchant</div>
+      </div>
+      <div class="form-group">
+        <label>Payment Code</label>
+        <input type="text" id="code-input" placeholder="e.g. A1B2C3D4E5F6" style="text-align:center;font-size:16px;letter-spacing:2px;font-weight:600" onkeydown="if(event.key==='Enter')goToCode()"/>
+      </div>
+      <button class="btn btn-pay" onclick="goToCode()">Continue →</button>
+      <div id="code-alert"></div>
+      <div class="divider"></div>
+      <p class="login-note">Don't have a code? Ask the merchant for a payment link.</p>
+    `);
     return;
   }
 
@@ -230,6 +244,16 @@ async function doPay() {
 function logoutAndReload() {
   localStorage.clear(); token = null; currentUser = null;
   renderPayForm(linkData);
+}
+
+function goToCode() {
+  const code = (document.getElementById('code-input')?.value || '').trim().toUpperCase();
+  if (!code) {
+    const el = document.getElementById('code-alert');
+    if (el) el.innerHTML = '<div class="alert alert-error">Please enter a payment code.</div>';
+    return;
+  }
+  window.location.href = '/pay/' + encodeURIComponent(code);
 }
 
 function showContent(html) {

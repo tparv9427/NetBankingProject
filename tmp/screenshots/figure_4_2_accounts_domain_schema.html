@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Figure 4.2 — Accounts Domain Schema</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #fff;
+      padding: 30px 30px 44px;
+      color: #111;
+    }
+    h1 { font-size: 16px; font-weight: 800; text-align: center; margin-bottom: 3px; }
+    .sub { font-size: 10.5px; color: #666; text-align: center; margin-bottom: 24px; }
+
+    /* Layout */
+    .canvas {
+      display: flex;
+      align-items: flex-start;
+      gap: 0;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    /* Table card */
+    .tbl {
+      flex: 1;
+      min-width: 0;
+      border: 1.5px solid #222;
+      overflow: hidden;
+      font-size: 10.5px;
+    }
+    .tbl.focus { border-width: 2.5px; }
+    .tbl-head {
+      background: #111;
+      color: #fff;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+    .tbl-head small {
+      display: block;
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      opacity: 0.6;
+      margin-top: 1px;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      padding: 0 8px;
+      height: 22px;
+      border-top: 1px solid #ddd;
+      gap: 6px;
+    }
+    .row:first-child { border-top: none; }
+    .row.pk { background: #f5f5f5; }
+    .key { font-size: 8px; font-weight: 800; width: 20px; text-align: center; flex-shrink: 0; }
+    .col { flex: 1; font-family: 'Courier New', monospace; font-size: 10px; font-weight: 600; }
+    .typ { font-family: 'Courier New', monospace; font-size: 9px; color: #666; text-align: right; }
+    .cst { font-size: 7.5px; font-weight: 700; color: #555; text-align: right; min-width: 50px; }
+    .note {
+      padding: 4px 8px;
+      font-size: 8.5px;
+      color: #555;
+      border-top: 1px dashed #bbb;
+      line-height: 1.5;
+    }
+
+    /* Connector */
+    .conn {
+      width: 56px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 42px;
+    }
+    .conn-line {
+      width: 100%;
+      height: 1.5px;
+      background: #333;
+      position: relative;
+    }
+    .conn-line::after {
+      content: '';
+      position: absolute;
+      right: -1px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-top: 4px solid transparent;
+      border-bottom: 4px solid transparent;
+      border-left: 7px solid #333;
+    }
+    .conn-lbl {
+      font-size: 9px;
+      font-weight: 700;
+      color: #555;
+      margin-top: 4px;
+      border: 1px solid #ccc;
+      padding: 1px 6px;
+      border-radius: 2px;
+      background: #fafafa;
+    }
+
+    /* Callout */
+    .callout {
+      max-width: 920px;
+      margin: 16px auto 0;
+      border: 1.5px solid #333;
+      padding: 10px 14px;
+      font-size: 10.5px;
+      line-height: 1.6;
+      color: #333;
+    }
+    .callout b { color: #111; }
+
+    /* Caption */
+    .caption {
+      text-align: center;
+      font-size: 11px;
+      color: #555;
+      font-style: italic;
+      margin-top: 14px;
+    }
+    .caption strong { font-style: normal; color: #111; }
+  </style>
+</head>
+<body>
+
+  <h1>TPBanking — Accounts Domain Schema</h1>
+  <p class="sub">Figure 4.2 · users → accounts → ledger_entries · Balance derived from Ledger</p>
+
+  <div class="canvas">
+
+    <!-- users -->
+    <div class="tbl">
+      <div class="tbl-head">users <small>Accounts Domain · 10 columns</small></div>
+      <div class="row pk"><span class="key">PK</span><span class="col">id</span><span class="typ">UUID</span><span class="cst">NN</span></div>
+      <div class="row"><span class="key"></span><span class="col">fullName</span><span class="typ">VARCHAR</span><span class="cst">NN</span></div>
+      <div class="row"><span class="key">UQ</span><span class="col">email</span><span class="typ">VARCHAR</span><span class="cst">NN, UQ</span></div>
+      <div class="row"><span class="key"></span><span class="col">phone</span><span class="typ">VARCHAR</span><span class="cst">NN</span></div>
+      <div class="row"><span class="key"></span><span class="col">passwordHash</span><span class="typ">VARCHAR</span><span class="cst">NN</span></div>
+      <div class="row"><span class="key"></span><span class="col">role</span><span class="typ">ENUM</span><span class="cst">NN</span></div>
+      <div class="row"><span class="key"></span><span class="col">kycStatus</span><span class="typ">ENUM</span><span class="cst">NN</span></div>
+      <div class="row"><span class="key"></span><span class="col">kycNotes</span><span class="typ">TEXT</span><span class="cst">NULL</span></div>
+      <div class="row"><span class="key"></span><span class="col">createdAt</span><span class="typ">DATETIME</span><span class="cst"></span></div>
+      <div class="row"><span class="key"></span><span class="col">updatedAt</span><span class="typ">DATETIME</span><span class="cst"></span></div>
+      <div class="note">
+        <b>role:</b> USER | MERCHANT | ADMIN<br>
+        <b>kycStatus:</b> PENDING | APPROVED | REJECTED
+      </div>
+    </div>
+
+    <!-- connector -->
+    <div class="conn">
+      <div class="conn-line"></div>
+      <div class="conn-lbl">1 : N</div>
+    </div>
+
+    <!-- accounts -->
+    <div class="tbl focus">
+      <div class="tbl-head">accounts <small>Accounts Domain · 7 columns · Central Table</small></div>
+      <div class="row pk"><span class="key">PK</span><span class="col">id</span><span class="typ">UUID</span><span class="cst">NN</span></div>
+      <div class="row"><span class="key">FK</span><span class="col">userId</span><span class="typ">UUID</span><span class="cst">NN</span></div>
+      <div class="row"><span class="key">UQ</span><span class="col">accountNumber</span><span class="typ">VARCHAR</span><span class="cst">NN, UQ</span></div>
+      <div class="row"><span class="key"></span><span class="col">type</span><span class="typ">ENUM</span><span class="cst">NN</span></div>
+      <div class="row"><span class="key"></span><span class="col">status</span><span class="typ">ENUM</span><span class="cst">NN</span></div>
+      <div class="row"><span class="key"></span><span class="col">createdAt</span><span class="typ">DATETIME</span><span class="cst"></span></div>
+      <div class="row"><span class="key"></span><span class="col">updatedAt</span><span class="typ">DATETIME</span><span class="cst"></span></div>
+      <div class="note">
+        <b>type:</b> CHECKING | MERCHANT<br>
+        <b>status:</b> ACTIVE | FROZEN | CLOSED<br>
+        <b>FK:</b> userId → users.id
+      </div>
+    </div>
+
+    <!-- connector -->
+    <div class="conn">
+      <div class="conn-line"></div>
+      <div class="conn-lbl">1 : N</div>
+    </div>
+
+    <!-- ledger_entries -->
+    <div class="tbl">
+      <div class="tbl-head">ledger_entries [IMMUTABLE] <small>Ledger Domain · 8 columns</small></div>
+      <div class="row pk"><span class="key">PK</span><span class="col">id</span><span class="typ">UUID</span><span class="cst">NN</span></div>
+      <div class="row"><span class="key">IDX</span><span class="col">transactionRef</span><span class="typ">VARCHAR</span><span class="cst">NN</span></div>
+      <div class="row"><span class="key">FK</span><span class="col">accountId</span><span class="typ">UUID</span><span class="cst">NN</span></div>
+      <div class="row"><span class="key"></span><span class="col">entryType</span><span class="typ">ENUM</span><span class="cst">NN</span></div>
+      <div class="row"><span class="key"></span><span class="col">amount</span><span class="typ">INTEGER</span><span class="cst">NN, cents</span></div>
+      <div class="row"><span class="key"></span><span class="col">description</span><span class="typ">VARCHAR</span><span class="cst">NN</span></div>
+      <div class="row"><span class="key"></span><span class="col">balanceAfter</span><span class="typ">INTEGER</span><span class="cst">NN, cents</span></div>
+      <div class="row"><span class="key"></span><span class="col">createdAt</span><span class="typ">DATETIME</span><span class="cst"></span></div>
+      <div class="note">
+        <b>entryType:</b> DEBIT | CREDIT<br>
+        <b>FK:</b> accountId → accounts.id<br>
+        <b>No updatedAt</b> — hooks throw on UPDATE/DELETE
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Callout -->
+  <div class="callout">
+    <b>⚠ No Balance Column in accounts table.</b>
+    Balance is always derived at runtime: <b>SUM(CREDIT) − SUM(DEBIT)</b> from ledger_entries for a given accountId. This is the Ledger-First invariant.
+  </div>
+
+  <p class="caption"><strong>Figure 4.2:</strong> TPBanking — Accounts Domain Schema (users → accounts → ledger_entries)</p>
+
+</body>
+</html>

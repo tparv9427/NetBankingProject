@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Figure 9.1 — Challenges & Solutions Matrix</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #fff;
+      padding: 40px;
+      color: #111;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h1 { font-size: 18px; font-weight: 800; margin-bottom: 5px; }
+    .sub { font-size: 11px; color: #666; margin-bottom: 30px; }
+
+    .matrix {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        width: 100%;
+        max-width: 800px;
+    }
+
+    .matrix-row {
+        display: grid;
+        grid-template-columns: 1fr 60px 1fr;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .card {
+        border: 1.5px solid #222;
+        padding: 15px;
+        min-height: 80px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    .card.challenge { background: #fee2e2; border-color: #ef4444; }
+    .card.solution { background: #dcfce7; border-color: #22c55e; }
+
+    .card-title {
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+    }
+    .card-body {
+        font-size: 10.5px;
+        font-weight: 600;
+    }
+
+    .arrow {
+        text-align: center;
+        font-size: 20px;
+        color: #222;
+    }
+
+    .caption {
+      margin-top: 40px;
+      font-size: 12px;
+      color: #555;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>TPBanking — Challenge/Solution Matrix</h1>
+  <p class="sub">Figure 9.1 · Resolution of Key Engineering Obstacles</p>
+
+  <div class="matrix">
+    <!-- Row 1 -->
+    <div class="matrix-row">
+        <div class="card challenge">
+            <div class="card-title">Race Conditions</div>
+            <div class="card-body">Simultaneous balance derivation from ledger.</div>
+        </div>
+        <div class="arrow">➡</div>
+        <div class="card solution">
+            <div class="card-title">Row-Level Locking</div>
+            <div class="card-body">Use FOR UPDATE locks on Account record.</div>
+        </div>
+    </div>
+
+    <!-- Row 2 -->
+    <div class="matrix-row">
+        <div class="card challenge">
+            <div class="card-title">Distributed State</div>
+            <div class="card-body">Keeping Payment Links & Ledger in sync.</div>
+        </div>
+        <div class="arrow">➡</div>
+        <div class="card solution">
+            <div class="card-title">Atomic Transactions</div>
+            <div class="card-body">Wrap all cross-domain operations in 1 block.</div>
+        </div>
+    </div>
+
+    <!-- Row 3 -->
+    <div class="matrix-row">
+        <div class="card challenge">
+            <div class="card-title">Idempotency</div>
+            <div class="card-body">Handling duplicate API network retries.</div>
+        </div>
+        <div class="arrow">➡</div>
+        <div class="card solution">
+            <div class="card-title">Ref Constraints</div>
+            <div class="card-body">Ledger-level UNIQUE TransactionRef check.</div>
+        </div>
+    </div>
+
+    <!-- Row 4 -->
+    <div class="matrix-row">
+        <div class="card challenge">
+            <div class="card-title">Query Latency</div>
+            <div class="card-body">High overhead on multi-million row SUMs.</div>
+        </div>
+        <div class="arrow">➡</div>
+        <div class="card solution">
+            <div class="card-title">Snapshotting</div>
+            <div class="card-body">Cached balance points at specific Ledger IDs.</div>
+        </div>
+    </div>
+  </div>
+
+  <p class="caption"><strong>Figure 9.1:</strong> Summary of high-impact challenges and their implementation solutions.</p>
+
+</body>
+</html>

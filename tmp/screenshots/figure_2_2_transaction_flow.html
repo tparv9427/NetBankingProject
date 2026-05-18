@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Figure 2.2 – Transaction Processing Flow</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #ffffff;
+      display: flex;
+      justify-content: center;
+      padding: 40px 20px 60px;
+    }
+
+    .page {
+      width: 900px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ── Title ── */
+    .page-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0a1628;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+    .page-title span { color: #1565c0; }
+    .page-subtitle {
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 32px;
+      text-align: center;
+    }
+
+    /* ── Flow container ── */
+    .flow {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      position: relative;
+    }
+
+    /* ── Step box ── */
+    .step {
+      width: 100%;
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      position: relative;
+    }
+
+    /* Step number badge */
+    .step-num {
+      width: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .step-num .badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 2;
+    }
+    .step-num .vline {
+      width: 2px;
+      flex: 1;
+      background: #dde3ed;
+      margin: 0 auto;
+    }
+
+    /* Step card */
+    .step-card {
+      flex: 1;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-left: 16px;
+      margin-bottom: 6px;
+      border: 1.5px solid;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    }
+
+    .step-card .card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .step-card .card-icon { font-size: 20px; }
+    .step-card .card-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      opacity: 0.65;
+    }
+    .step-card .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .step-card .card-desc {
+      font-size: 11.5px;
+      line-height: 1.65;
+      opacity: 0.80;
+    }
+
+    /* Sub-items inside a card */
+    .card-items {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .card-item {
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 10.5px;
+      font-weight: 600;
+      border: 1px solid;
+    }
+
+    /* Parallel bar */
+    .parallel-wrapper {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      gap: 0;
+    }
+    .parallel-num {
+      width: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .parallel-num .badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      z-index: 2;
+      background: #6a1b9a;
+    }
+    .parallel-num .vline {
+      width: 2px;
+      flex: 1;
+      background: #dde3ed;
+      margin: 0 auto;
+    }
+    .parallel-row {
+      flex: 1;
+      display: flex;
+      gap: 14px;
+      margin-left: 16px;
+      margin-bottom: 6px;
+    }
+    .para-box {
+      flex: 1;
+      border-radius: 10px;
+      padding: 12px 16px;
+      border: 1.5px solid;
+      font-size: 11px;
+      line-height: 1.65;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+    .para-box .para-title {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .para-tag {
+      display: inline-block;
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 1px 7px;
+      border-radius: 20px;
+      margin-left: 4px;
+    }
+
+    /* Arrow down connector */
+    .arrow-down {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 0;
+      padding-left: 22px; /* aligns with center of step-num */
+    }
+    .arrow-down .aline {
+      width: 2px;
+      height: 18px;
+      background: #555;
+    }
+    .arrow-down .ahead {
+      width: 0; height: 0;
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-top: 9px solid #555;
+    }
+    .arrow-down .alabel {
+      font-size: 9px;
+      color: #888;
+      font-style: italic;
+      margin-bottom: 1px;
+    }
+
+    /* ── STEP COLOUR THEMES ── */
+    /* 1 – User Initiation: blue */
+    .s1 .badge { background: #1565c0; }
+    .s1 .step-card { background: #e8f0fe; border-color: #90b4f5; color: #0d3a8a; }
+    .s1 .card-item { background: #dce8fd; border-color: #90b4f5; color: #1565c0; }
+
+    /* 2 – Auth/Validation: indigo */
+    .s2 .badge { background: #283593; }
+    .s2 .step-card { background: #e8eaf6; border-color: #9fa8da; color: #1a237e; }
+    .s2 .card-item { background: #e0e4f7; border-color: #9fa8da; color: #283593; }
+
+    /* 3 – Compliance (parallel): orange */
+    .para-compliance { background: #fff3e0; border-color: #ffb74d; color: #bf360c; }
+    .para-compliance .para-title { color: #e65100; }
+    .para-tag-orange { background: #ffe0b2; color: #bf360c; border: 1px solid #ffb74d; }
+
+    /* Banking Core (parallel): purple */
+    .para-banking { background: #ede7f6; border-color: #b39ddb; color: #311b92; }
+    .para-banking .para-title { color: #4527a0; }
+    .para-tag-purple { background: #e1d5f5; color: #4527a0; border: 1px solid #b39ddb; }
+
+    /* 4 – Ledger Posting: amber/gold */
+    .s4 .badge { background: #f57f17; }
+    .s4 .step-card { background: #fffde7; border-color: #f9a825; color: #4a3600; }
+    .s4 .card-item { background: #fff8e1; border-color: #f9a825; color: #e65100; }
+
+    /* 5 – Settlement: green */
+    .s5 .badge { background: #2e7d32; }
+    .s5 .step-card { background: #e8f5e9; border-color: #81c784; color: #1b5e20; }
+    .s5 .card-item { background: #dff2e0; border-color: #81c784; color: #2e7d32; }
+
+    /* 6 – Confirmation: teal */
+    .s6 .badge { background: #00695c; }
+    .s6 .step-card { background: #e0f2f1; border-color: #80cbc4; color: #004d40; }
+    .s6 .card-item { background: #d4edec; border-color: #80cbc4; color: #00695c; }
+
+    /* 7 – Error/Rollback: red */
+    .s7 .badge { background: #c62828; }
+    .s7 .step-card { background: #ffebee; border-color: #ef9a9a; color: #7f0000; }
+    .s7 .card-item { background: #fde0e0; border-color: #ef9a9a; color: #c62828; }
+
+    /* ── Ledger detail box ── */
+    .ledger-detail {
+      width: calc(100% - 60px);
+      margin-left: 60px;
+      background: #fffde7;
+      border: 2px dashed #f9a825;
+      border-radius: 10px;
+      padding: 12px 18px;
+      margin-bottom: 6px;
+    }
+    .ld-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #e65100;
+      margin-bottom: 8px;
+    }
+    .ld-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.5px;
+      color: #4a3600;
+    }
+    .ld-table th {
+      text-align: left;
+      font-weight: 700;
+      padding: 4px 10px;
+      background: #fff3e0;
+      border: 1px solid #f9a825;
+    }
+    .ld-table td {
+      padding: 4px 10px;
+      border: 1px solid #ffe082;
+    }
+    .ld-table tr:nth-child(even) td { background: #fffef2; }
+    .debit  { color: #c62828; font-weight: 700; }
+    .credit { color: #2e7d32; font-weight: 700; }
+
+    /* ── Error path box ── */
+    .error-branch {
+      width: calc(100% - 60px);
+      margin-left: 60px;
+      display: flex;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+    .err-box {
+      flex: 1;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 11px;
+      line-height: 1.65;
+      border: 1.5px solid #ef9a9a;
+      background: #ffebee;
+      color: #7f0000;
+    }
+    .err-box .err-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #c62828;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ── Flow note ── */
+    .flow-note {
+      width: 100%;
+      margin-top: 12px;
+      display: flex;
+      gap: 12px;
+    }
+    .note-box {
+      flex: 1;
+      background: #f8f9fa;
+      border: 1px solid #dee2e6;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 10.5px;
+      color: #495057;
+      line-height: 1.6;
+    }
+    .note-box strong { color: #212529; }
+
+    /* ── Caption ── */
+    .caption {
+      font-size: 12px;
+      color: #555;
+      text-align: center;
+      margin-top: 28px;
+      font-style: italic;
+    }
+    .caption strong { font-style: normal; font-weight: 700; color: #333; }
+
+    /* ── Legend ── */
+    .legend {
+      margin-top: 20px;
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      color: #555;
+    }
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <div class="page-title"><span>TPBanking Platform</span> — Transaction Processing Flow</div>
+  <div class="page-subtitle">Complete lifecycle: User Initiation → Validation → Ledger Posting → Settlement → Confirmation</div>
+
+  <div class="flow">
+
+    <!-- ══ STEP 1: User Initiation ══ -->
+    <div class="step s1">
+      <div class="step-num">
+        <div class="badge">1</div>
+        <div class="vline"></div>
+      </div>
+      <div class="step-card">
+        <div class="card-header">
+          <span class="card-icon">👤</span>
+          <div>
+            <div class="card-label">User Layer</div>
+            <div class="card-title">Transaction Initiation</div>
+          </div>
+        </div>
+        <div class="card-desc">
+          User submits a financial request via the <strong>User Portal</strong> or <strong>Merchant Portal SPA</strong>. The request is sent as an authenticated <code>POST</code> to the API.
+        </div>
+        <div class="card-items">
+          <div class="card-item">💸 Deposit</div>
+          <div class="card-item">🏧 Withdrawal</div>
+          <div class="card-item">↔️ P2P Transfer</div>
+          <div class="card-item">💳 Merchant Payment</div>
+          <div class="card-item">📤 Payout</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Arrow -->
+    <div class="arrow-down">
+      <div class="alabel">JWT Bearer Token</div>
+      <div class="aline"></div>
+      <div class="ahead"></div>
+    </div>
+
+    <!-- ══ STEP 2: Authentication & Validation ══ -->
+    <div class="step s2">
+      <div class="step-num">
+        <div class="badge">2</div>
+        <div class="vline"></div>
+      </div>
+      <div class="step-card">
+        <div class="card-header">
+          <span class="card-icon">🔐</span>
+          <div>
+            <div class="card-label">Platform Gateway</div>
+            <div class="card-title">Authentication &amp; Request Validation</div>
+          </div>
+        </div>
+        <div class="card-desc">
+          The <strong>Platform Gateway</strong> validates the JWT token, checks user role permissions, and verifies the request payload before forwarding to domain handlers.
+        </div>
+        <div class="card-items">
+          <div class="card-item">✅ JWT Verification</div>
+          <div class="card-item">✅ Role Check (USER / MERCHANT)</div>
+          <div class="card-item">✅ Account Status Check (ACTIVE?)</div>
+          <div class="card-item">✅ Payload Sanitation</div>
+          <div class="card-item">✅ Amount > 0 Validation</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Arrow -->
+    <div class="arrow-down">
+      <div class="alabel">parallel processing</div>
+      <div class="aline"></div>
+      <div class="ahead"></div>
+    </div>
+
+    <!-- ══ STEP 3: Parallel — Compliance + Banking Core ══ -->
+    <div class="parallel-wrapper">
+      <div class="parallel-num">
+        <div class="badge">3</div>
+        <div class="vline"></div>
+      </div>
+      <div class="parallel-row">
+        <div class="para-box para-compliance">
+          <div class="para-title">
+            🔍 Compliance Domain
+            <span class="para-tag para-tag-orange">NON-BLOCKING</span>
+          </div>
+          Runs in parallel without blocking the transaction path:
+          <ul style="padding-left:14px; margin-top:6px; font-size:11px; line-height:1.7;">
+            <li>Velocity checks (frequency limits)</li>
+            <li>Daily / weekly transaction limits</li>
+            <li>Anti-fraud pattern detection</li>
+            <li>Audit trail event logged</li>
+          </ul>
+        </div>
+        <div class="para-box para-banking">
+          <div class="para-title">
+            🏦 Banking Core
+            <span class="para-tag para-tag-purple">BLOCKING</span>
+          </div>
+          Validates business rules before ledger write:
+          <ul style="padding-left:14px; margin-top:6px; font-size:11px; line-height:1.7;">
+            <li>Sufficient balance check (derived from ledger)</li>
+            <li>Destination account existence verification</li>
+            <li>Account not FROZEN or CLOSED</li>
+            <li>KYC status check for limit tiers</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Arrow -->
+    <div class="arrow-down">
+      <div class="alabel">validation passed</div>
+      <div class="aline"></div>
+      <div class="ahead"></div>
+    </div>
+
+    <!-- ══ STEP 4: Ledger Posting ══ -->
+    <div class="step s4">
+      <div class="step-num">
+        <div class="badge">4</div>
+        <div class="vline"></div>
+      </div>
+      <div class="step-card">
+        <div class="card-header">
+          <span class="card-icon">⭐</span>
+          <div>
+            <div class="card-label">Ledger Domain — Single Source of Truth</div>
+            <div class="card-title">Double-Entry Ledger Posting</div>
+          </div>
+        </div>
+        <div class="card-desc">
+          The <strong>Ledger Service</strong> atomically writes two immutable rows per transaction — a DEBIT and a CREDIT — linked by a shared <code>transactionRef</code>. No money moves without this step.
+        </div>
+        <div class="card-items">
+          <div class="card-item">🔒 Atomic DB Transaction</div>
+          <div class="card-item">📌 transactionRef UUID</div>
+          <div class="card-item">💯 Integer Cent Amounts</div>
+          <div class="card-item">🚫 No UPDATE / DELETE allowed</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ledger entry detail table -->
+    <div class="ledger-detail">
+      <div class="ld-title">📋 Example: Transfer ₹500 from Account A → Account B</div>
+      <table class="ld-table">
+        <thead>
+          <tr>
+            <th>transactionRef</th>
+            <th>accountId</th>
+            <th>entryType</th>
+            <th>amount (cents)</th>
+            <th>description</th>
+            <th>balanceAfter</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>txn_abc123</td>
+            <td>acc_A</td>
+            <td class="debit">DEBIT</td>
+            <td>50000</td>
+            <td>Transfer to acc_B</td>
+            <td>150000</td>
+          </tr>
+          <tr>
+            <td>txn_abc123</td>
+            <td>acc_B</td>
+            <td class="credit">CREDIT</td>
+            <td>50000</td>
+            <td>Transfer from acc_A</td>
+            <td>75000</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Arrow -->
+    <div class="arrow-down">
+      <div class="alabel">ledger entries written</div>
+      <div class="aline"></div>
+      <div class="ahead"></div>
+    </div>
+
+    <!-- ══ STEP 5: Settlement ══ -->
+    <div class="step s5">
+      <div class="step-num">
+        <div class="badge">5</div>
+        <div class="vline"></div>
+      </div>
+      <div class="step-card">
+        <div class="card-header">
+          <span class="card-icon">✅</span>
+          <div>
+            <div class="card-label">Settlement Engine</div>
+            <div class="card-title">Settlement &amp; Reconciliation</div>
+          </div>
+        </div>
+        <div class="card-desc">
+          After the ledger entry is committed, the <strong>Settlement Engine</strong> finalises the transaction state and performs end-of-day reconciliation for batch settlements (merchant payouts, gateway fees).
+        </div>
+        <div class="card-items">
+          <div class="card-item">🔄 State: POSTED → SETTLED</div>
+          <div class="card-item">🔑 Idempotency Key Stored</div>
+          <div class="card-item">📦 Batch Payout Queued</div>
+          <div class="card-item">📅 EOD Reconciliation</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Arrow -->
+    <div class="arrow-down">
+      <div class="alabel">balance derived &amp; returned</div>
+      <div class="aline"></div>
+      <div class="ahead"></div>
+    </div>
+
+    <!-- ══ STEP 6: Confirmation ══ -->
+    <div class="step s6">
+      <div class="step-num">
+        <div class="badge">6</div>
+        <div class="vline"></div>
+      </div>
+      <div class="step-card">
+        <div class="card-header">
+          <span class="card-icon">📬</span>
+          <div>
+            <div class="card-label">Response Layer</div>
+            <div class="card-title">User Confirmation &amp; Balance Update</div>
+          </div>
+        </div>
+        <div class="card-desc">
+          The system returns a success response with the <strong>derived new balance</strong> (computed from ledger, never stored). The portal updates the dashboard in real-time.
+        </div>
+        <div class="card-items">
+          <div class="card-item">💚 HTTP 200 OK</div>
+          <div class="card-item">💰 New Balance (derived)</div>
+          <div class="card-item">🆔 transactionRef returned</div>
+          <div class="card-item">🖥️ Portal UI updated</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arrow-down" style="visibility:hidden;"><div class="aline"></div><div class="ahead"></div></div>
+
+    <!-- ══ ERROR PATHS ══ -->
+    <div style="align-self:flex-start; margin-left:60px; font-size:10px; font-weight:700; color:#c62828; letter-spacing:1.2px; text-transform:uppercase; margin-bottom:6px;">⚠ Error / Failure Paths</div>
+    <div class="error-branch">
+      <div class="err-box">
+        <div class="err-title">❌ Auth Failure (Step 2)</div>
+        HTTP 401 Unauthorized returned. No domain logic executed. Token invalid or expired.
+      </div>
+      <div class="err-box">
+        <div class="err-title">❌ Insufficient Balance (Step 3)</div>
+        HTTP 400 returned. Ledger is <strong>never written</strong>. No partial transaction created.
+      </div>
+      <div class="err-box">
+        <div class="err-title">❌ Ledger Write Failure (Step 4)</div>
+        Full DB rollback — both DEBIT and CREDIT rows discarded atomically. Idempotency key not saved.
+      </div>
+    </div>
+
+    <!-- ══ Flow Notes ══ -->
+    <div class="flow-note">
+      <div class="note-box">
+        <strong>🔄 Idempotency guarantee:</strong><br/>
+        Duplicate requests with the same <code>transactionRef</code> are rejected at the Ledger layer. The second call returns the original result without creating new entries.
+      </div>
+      <div class="note-box">
+        <strong>📊 Balance derivation:</strong><br/>
+        At no point is a balance field updated. After settlement, the portal calls <code>getBalance(accountId)</code> which sums all ledger entries at runtime — guaranteeing accuracy.
+      </div>
+      <div class="note-box">
+        <strong>🔍 Compliance is non-blocking:</strong><br/>
+        Fraud checks run in parallel. If flagged, a compliance alert is raised for review but the transaction is <em>not</em> automatically blocked — preventing denial-of-service from false positives.
+      </div>
+    </div>
+
+  </div><!-- end .flow -->
+
+  <!-- ── Legend ── -->
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#1565c0;"></div> User / Portal Layer</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#283593;"></div> Platform Gateway</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#4527a0;"></div> Banking Core</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#e65100;"></div> Compliance Domain</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#f57f17;"></div> Ledger Domain ⭐</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#2e7d32;"></div> Settlement Engine</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#c62828;"></div> Error / Rollback</div>
+  </div>
+
+  <div class="caption"><strong>Figure 2.2:</strong> TPBanking Platform — Complete Transaction Processing Flow</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Figure 6.1 — Security Architecture Layers</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #fff;
+      padding: 40px;
+      color: #111;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h1 { font-size: 18px; font-weight: 800; margin-bottom: 5px; }
+    .sub { font-size: 11px; color: #666; margin-bottom: 30px; }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .layer {
+      border: 1.5px solid #222;
+      padding: 15px;
+      text-align: center;
+      position: relative;
+      background: #fdfdfd;
+    }
+    .layer::after {
+        content: '▼';
+        position: absolute;
+        bottom: -20px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 10px;
+        color: #888;
+    }
+    .layer:last-child::after { content: ''; }
+
+    .layer-title {
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 5px;
+        display: block;
+    }
+    .layer-desc {
+        font-size: 11px;
+        font-weight: 600;
+        color: #444;
+    }
+
+    .highlight { background: #f5f5f5; }
+
+    .caption {
+      margin-top: 50px;
+      font-size: 12px;
+      color: #555;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>TPBanking — Security Architecture</h1>
+  <p class="sub">Figure 6.1 · Multi-Layer Defense in Depth</p>
+
+  <div class="stack">
+    <div class="layer">
+        <span class="layer-title">Layer 1: Edge Security</span>
+        <span class="layer-desc">TLS/SSL Encryption · CORS Policy · Rate Limiting</span>
+    </div>
+    <div class="layer highlight">
+        <span class="layer-title">Layer 2: Identity & Access</span>
+        <span class="layer-desc">JWT Session Auth · API Key Validation</span>
+    </div>
+    <div class="layer">
+        <span class="layer-title">Layer 3: Merchant Gateway Protection</span>
+        <span class="layer-desc">HMAC Request Signing · Nonce Check · Timestamp Window</span>
+    </div>
+    <div class="layer highlight">
+        <span class="layer-title">Layer 4: Application Logic</span>
+        <span class="layer-desc">Role-Based Access Control (RBAC) · Input Sanitization</span>
+    </div>
+    <div class="layer" style="border-style: double; border-width: 4px;">
+        <span class="layer-title">Layer 5: Data Persistence</span>
+        <span class="layer-desc">Immutable Ledger Audit · AES-256 Storage Encryption</span>
+    </div>
+  </div>
+
+  <p class="caption"><strong>Figure 6.1:</strong> Sequential verification layers for incoming requests.</p>
+
+</body>
+</html>

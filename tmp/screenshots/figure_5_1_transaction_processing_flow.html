@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Figure 5.1 — Transaction Processing Flow Diagram</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #fff;
+      padding: 40px;
+      color: #111;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h1 { font-size: 18px; font-weight: 800; margin-bottom: 5px; }
+    .sub { font-size: 11px; color: #666; margin-bottom: 30px; }
+
+    .flow-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+      width: 100%;
+      max-width: 600px;
+    }
+
+    .step {
+      width: 250px;
+      padding: 12px;
+      border: 1.5px solid #222;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      background: #f9f9f9;
+      position: relative;
+    }
+
+    .step.start { border-radius: 20px; background: #fff; }
+    .step.decision {
+        width: 150px;
+        height: 150px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transform: rotate(45deg);
+        margin: 20px 0;
+    }
+    .step.decision span {
+        transform: rotate(-45deg);
+        display: block;
+    }
+
+    .arrow {
+      width: 2px;
+      height: 30px;
+      background: #222;
+      position: relative;
+    }
+    .arrow::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-top: 8px solid #222;
+    }
+
+    .box-group {
+      border: 1px dashed #aaa;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      background: #fafafa;
+      width: 100%;
+    }
+    .box-group-title {
+        font-size: 9px;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: #888;
+        margin-top: -10px;
+        margin-bottom: 5px;
+    }
+
+    .caption {
+      margin-top: 30px;
+      font-size: 12px;
+      color: #555;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>TPBanking — Transaction Processing Flow</h1>
+  <p class="sub">Figure 5.1 · Initiation to Ledger Persistence</p>
+
+  <div class="flow-container">
+    <div class="step start">Transaction Request Received<br><small>(API Endpoint / External Gateway)</small></div>
+    <div class="arrow"></div>
+    <div class="step">Authentication & Authorization<br><small>(JWT + Permissions Check)</small></div>
+    <div class="arrow"></div>
+    <div class="step">Validation & Pre-Check<br><small>(Account Status + Sufficiency Check)</small></div>
+    <div class="arrow"></div>
+
+    <div class="box-group">
+        <div class="box-group-title">Sequelize Atomic Transaction Block</div>
+        <div class="step" style="background: #fff;">Ledger Row 1: DEBIT<br><small>(Update Running Balance)</small></div>
+        <div class="arrow"></div>
+        <div class="step" style="background: #fff;">Ledger Row 2: CREDIT (Contra)<br><small>(Maintain Balancing Invariant)</small></div>
+        <div class="arrow"></div>
+        <div class="step" style="background: #fff;">Commit Transaction</div>
+    </div>
+
+    <div class="arrow"></div>
+    <div class="step start">Success Response Returned<br><small>(Updated Derived Balance)</small></div>
+  </div>
+
+  <p class="caption"><strong>Figure 5.1:</strong> Sequential processing of a single ledger-first transaction.</p>
+
+</body>
+</html>

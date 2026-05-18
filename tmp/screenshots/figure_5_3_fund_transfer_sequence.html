@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Figure 5.3 — Fund Transfer Sequence Diagram</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #fff;
+      padding: 40px;
+      color: #111;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h1 { font-size: 18px; font-weight: 800; margin-bottom: 5px; }
+    .sub { font-size: 11px; color: #666; margin-bottom: 30px; }
+
+    .sequence-wrap {
+      display: grid;
+      grid-template-columns: 120px 250px 120px;
+      gap: 0;
+      position: relative;
+    }
+
+    .actor {
+      text-align: center;
+      padding: 10px;
+      border: 1.5px solid #222;
+      background: #eee;
+      font-size: 11px;
+      font-weight: 800;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lifeline {
+      width: 2px;
+      background: #222;
+      margin: 0 auto;
+      height: 400px;
+    }
+
+    .msg {
+      position: absolute;
+      left: 60px; /* Actor center */
+      width: 250px;
+      height: 25px;
+      display: flex;
+      align-items: center;
+      font-size: 10px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .msg-arrow {
+      height: 1px;
+      background: #222;
+      flex: 1;
+      position: relative;
+    }
+    .msg-arrow.left::after {
+        content: ''; position: absolute; left: 0; top: -3px; border-top: 4px solid transparent; border-bottom: 4px solid transparent; border-right: 6px solid #222;
+    }
+    .msg-arrow.right::after {
+        content: ''; position: absolute; right: 0; top: -3px; border-top: 4px solid transparent; border-bottom: 4px solid transparent; border-left: 6px solid #222;
+    }
+    .msg-text { padding: 0 5px; white-space: nowrap; }
+
+    .action-box {
+        position: absolute;
+        width: 15px;
+        background: #fff;
+        border: 1px solid #222;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .caption {
+      margin-top: 40px;
+      font-size: 12px;
+      color: #555;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>TPBanking — Fund Transfer Sequence</h1>
+  <p class="sub">Figure 5.3 · Atomic P2P Transfer Orchestration</p>
+
+  <div class="sequence-wrap">
+    <!-- Headers -->
+    <div class="actor">Sender / User</div>
+    <div class="actor">Transfer Service</div>
+    <div class="actor">Ledger (DB)</div>
+
+    <!-- Lifelines -->
+    <div class="lifeline"></div>
+    <div class="lifeline"></div>
+    <div class="lifeline"></div>
+
+    <!-- Message 1 -->
+    <div class="msg" style="top: 80px; width: 250px;">
+        <div class="msg-text">transfer(toAccount, amount)</div>
+        <div class="msg-arrow right"></div>
+    </div>
+
+    <!-- Message 2 -->
+    <div class="msg" style="top: 120px; width: 250px; left: 185px;">
+        <div class="msg-text">checkBalance()</div>
+        <div class="msg-arrow right"></div>
+    </div>
+    <div class="msg" style="top: 140px; width: 250px; left: 185px;">
+        <div class="msg-arrow left" style="border-top:1px dashed #222; background:none;"></div>
+        <div class="msg-text">balance_derived</div>
+    </div>
+
+    <!-- Action: Transaction Begin -->
+    <div class="msg" style="top: 180px; width: 250px; left: 185px;">
+        <div class="msg-text">BEGIN_DB_TRANSACTION</div>
+        <div class="msg-arrow right"></div>
+    </div>
+
+    <!-- Message 3: 4-Row Write -->
+    <div class="msg" style="top: 220px; width: 250px; left: 185px;">
+        <div class="msg-text">Write 4x Entries (DR/CR pairs)</div>
+        <div class="msg-arrow right"></div>
+    </div>
+
+    <!-- Message 4: Commit -->
+    <div class="msg" style="top: 260px; width: 250px; left: 185px;">
+        <div class="msg-text">COMMIT</div>
+        <div class="msg-arrow right"></div>
+    </div>
+
+    <!-- Response -->
+    <div class="msg" style="top: 300px; width: 250px;">
+        <div class="msg-arrow left" style="border-top:1px dashed #222; background:none;"></div>
+        <div class="msg-text">TRANSFER_SUCCESS</div>
+    </div>
+  </div>
+
+  <p class="caption"><strong>Figure 5.3:</strong> Sequence of atomic validator and ledger operations in a transfer request.</p>
+
+</body>
+</html>

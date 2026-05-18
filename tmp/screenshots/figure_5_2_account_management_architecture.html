@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Figure 5.2 — Account Management Module Architecture</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #fff;
+      padding: 40px;
+      color: #111;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h1 { font-size: 18px; font-weight: 800; margin-bottom: 5px; }
+    .sub { font-size: 11px; color: #666; margin-bottom: 30px; }
+
+    .arch-grid {
+      display: grid;
+      grid-template-columns: 250px 100px 250px;
+      grid-template-rows: auto;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .box {
+      border: 1.5px solid #222;
+      padding: 15px;
+      font-size: 11px;
+      background: #fdfdfd;
+      box-shadow: 2px 2px 0px #eee;
+    }
+    .box-title {
+        font-weight: 800;
+        border-bottom: 1.5px solid #222;
+        margin-bottom: 8px;
+        padding-bottom: 4px;
+        text-transform: uppercase;
+        font-size: 10px;
+    }
+
+    .connector {
+        height: 2px;
+        background: #222;
+        position: relative;
+    }
+    .connector.vert {
+        width: 2px;
+        height: 50px;
+        margin: 0 auto;
+    }
+    .arrow-right::after {
+      content: '';
+      position: absolute;
+      right: -2px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+      border-left: 7px solid #222;
+    }
+
+    .service-layer {
+        grid-column: span 3;
+        border: 1px dashed #aaa;
+        padding: 15px;
+        background: #f9f9f9;
+        text-align: center;
+        font-size: 10px;
+        font-weight: 700;
+        margin: 10px 0;
+    }
+
+    .caption {
+      margin-top: 40px;
+      font-size: 12px;
+      color: #555;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>TPBanking — Account Management Architecture</h1>
+  <p class="sub">Figure 5.2 · Decoupled Identity and Balance Containers</p>
+
+  <div class="arch-grid">
+    <!-- Row 1 -->
+    <div class="box">
+        <div class="box-title">User Identity (Auth)</div>
+        • email / passwordHash<br>
+        • role (USER, ADMIN)<br>
+        • kycStatus (PENDING, APPROVED)
+    </div>
+    <div class="connector arrow-right"></div>
+    <div class="box">
+        <div class="box-title">Account Instrument</div>
+        • accountNumber (Unique)<br>
+        • type (CHECKING, MERCHANT)<br>
+        • status (ACTIVE, FROZEN)
+    </div>
+
+    <!-- Row 2 -->
+    <div class="service-layer">
+        Account Management Service Layer (Orchestration)
+    </div>
+
+    <!-- Row 3 -->
+    <div class="box" style="grid-column: 1;">
+        <div class="box-title">Ledger Service</div>
+        • calculateBalance(accountId)<br>
+        • lockAccount(accountId)<br>
+        • logAuditTrail()
+    </div>
+    <div style="grid-column: 2; text-align:center; font-size: 18px;">🔄</div>
+    <div class="box" style="grid-column: 3;">
+        <div class="box-title">Immutable Ledger</div>
+        • No direct balance updates<br>
+        • SQLite / Sequelize Storage<br>
+        • Multi-domain accessibility
+    </div>
+  </div>
+
+  <p class="caption"><strong>Figure 5.2:</strong> Separation of user profile, account status, and financial state (Ledger).</p>
+
+</body>
+</html>
