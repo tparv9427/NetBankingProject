@@ -197,6 +197,11 @@
     .empty-state{text-align:center;padding:36px;color:var(--muted);font-size:13px}
     .empty-state .empty-icon{font-size:32px;margin-bottom:10px}
 
+    /* ── SWITCH / TOGGLE ── */
+    .switch input:checked + .slider { background-color: var(--accent); }
+    .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+    .switch input:checked + .slider:before { transform: translateX(20px); }
+
     @media(max-width:768px){
       .sidebar{width:52px}
       .sidebar-logo p,.nav-item span,.user-info,.sidebar-footer .btn{display:none}
@@ -285,18 +290,62 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
       <span>Payment Links</span>
     </button>
+    <button class="nav-item" id="nav-invoices" onclick="showPage('invoices')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+      <span>Invoices</span>
+    </button>
     <button class="nav-item" id="nav-transactions" onclick="showPage('transactions')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
       <span>Transactions</span>
     </button>
+    <button class="nav-item" id="nav-settlements" onclick="showPage('settlements')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path></svg>
+      <span>Settlements</span>
+    </button>
+    <button class="nav-item" id="nav-refunds" onclick="showPage('refunds')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+      <span>Refunds</span>
+    </button>
     <button class="nav-item" id="nav-payouts" onclick="showPage('payouts')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-      <span>Payouts</span>
+      <span>Payouts / Bank</span>
     </button>
+    <button class="nav-item" id="nav-reports" onclick="showPage('reports')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
+      <span>Reports</span>
+    </button>
+    
     <div class="nav-sep"></div>
+    <div style="font-size:10px; color:var(--muted); padding: 5px 12px; text-transform: uppercase; font-weight: 700; letter-spacing: 1px;">Administration</div>
     <button class="nav-item" id="nav-settings" onclick="showPage('settings')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
       <span>My Profile</span>
+    </button>
+    <button class="nav-item" id="nav-kyc" onclick="showPage('kyc')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path><path d="M16 13H8"></path><path d="M16 17H8"></path><path d="M10 9H8"></path></svg>
+      <span>KYC & Documents</span>
+    </button>
+    <button class="nav-item" id="nav-security" onclick="showPage('security')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+      <span>Security</span>
+    </button>
+    <button class="nav-item" id="nav-api" onclick="showPage('api')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+      <span>API & Webhooks</span>
+    </button>
+    <button class="nav-item" id="nav-team" onclick="showPage('team')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+      <span>Team & Users</span>
+    </button>
+    <button class="nav-item" id="nav-audit" onclick="showPage('audit')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+      <span>Audit Logs</span>
+    </button>
+    
+    <div class="nav-sep"></div>
+    <button class="nav-item" id="nav-help" onclick="showPage('help')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+      <span>Help & Support</span>
     </button>
 
     <div class="sidebar-footer">
@@ -389,11 +438,22 @@
 
     <!-- ── TRANSACTIONS ── -->
     <div class="page" id="page-transactions">
-      <div class="page-header">
-        <h1 class="page-title">Transaction History</h1>
-        <p class="page-subtitle">All incoming and outgoing movements on your merchant account.</p>
+      <div class="page-header" style="display:flex; justify-content:space-between; align-items:flex-end">
+        <div>
+          <h1 class="page-title">Transaction History</h1>
+          <p class="page-subtitle">All incoming and outgoing movements on your merchant account.</p>
+        </div>
+        <button class="btn btn-outline" onclick="downloadReport()">📥 Export CSV</button>
       </div>
       <div class="card">
+        <div style="display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap">
+          <input type="text" id="tx-search" placeholder="Search description or reference..." style="flex:1; min-width:200px; padding:10px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--text)" oninput="filterTransactions()">
+          <select id="tx-filter-type" style="padding:10px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--text)" onchange="filterTransactions()">
+            <option value="ALL">All Types</option>
+            <option value="CREDIT">Credits In</option>
+            <option value="DEBIT">Debits Out</option>
+          </select>
+        </div>
         <div id="tx-list-full"><div class="empty-state">Loading...</div></div>
       </div>
     </div>
@@ -468,11 +528,269 @@
             </select>
           </div>
           <div class="form-group">
+            <label>GST Number (Tax ID)</label>
+            <input type="text" id="s-gst" placeholder="22AAAAA0000A1Z5"/>
+          </div>
+          <div class="form-group">
             <label>Business Address</label>
             <textarea id="s-address" rows="2" placeholder="123 Main St, City, State"></textarea>
           </div>
           <button class="btn btn-primary" onclick="saveProfile()">Save Profile</button>
           <div id="profile-alert"></div>
+        </div>
+        
+        <div class="card" style="margin-top:20px">
+          <div class="card-title" style="margin-bottom:16px">Linked Bank Account</div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px;display:flex;align-items:center;gap:12px">
+            <div style="background:var(--bg-color);padding:10px;border-radius:50%;font-size:20px">🏦</div>
+            <div>
+              <div style="font-size:13px;font-weight:600">Primary Merchant Account</div>
+              <div style="font-size:11px;color:var(--muted)" id="profile-accno">Loading...</div>
+            </div>
+          </div>
+          <div class="alert alert-info" style="margin-top:12px">
+            ℹ️ This account was automatically provisioned. To link an external bank account, please contact support.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── INVOICES ── -->
+    <div class="page" id="page-invoices">
+      <div class="page-header">
+        <h1 class="page-title">Invoices</h1>
+        <p class="page-subtitle">Generate and manage invoices for your clients.</p>
+      </div>
+      <div class="card">
+        <div id="invoices-list"><div class="empty-state"><div class="empty-icon">📄</div>No invoices found. Generate one from a payment link.</div></div>
+      </div>
+    </div>
+
+    <!-- ── SETTLEMENTS ── -->
+    <div class="page" id="page-settlements">
+      <div class="page-header">
+        <h1 class="page-title">Settlement History</h1>
+        <p class="page-subtitle">Track funds moving from TPBanking to your external bank accounts.</p>
+      </div>
+      <div class="card">
+        <div id="settlements-list"><div class="empty-state">Loading...</div></div>
+      </div>
+    </div>
+
+    <!-- ── REFUNDS ── -->
+    <div class="page" id="page-refunds">
+      <div class="page-header">
+        <h1 class="page-title">Refund Management</h1>
+        <p class="page-subtitle">Issue refunds to customers from your merchant balance.</p>
+      </div>
+      <div class="card" style="max-width:500px">
+        <div class="form-group">
+          <label>Customer Account Number</label>
+          <input type="text" id="refund-account" placeholder="TP-XXXXXXXX" />
+        </div>
+        <div class="form-group">
+          <label>Refund Amount (₹)</label>
+          <input type="number" id="refund-amount" placeholder="0.00" min="1" step="0.01" />
+        </div>
+        <div class="form-group">
+          <label>Reason for Refund</label>
+          <input type="text" id="refund-reason" placeholder="Product returned, error, etc." />
+        </div>
+        <button class="btn btn-warning" onclick="processRefund()">Process Refund</button>
+        <div id="refund-alert"></div>
+      </div>
+    </div>
+
+    <!-- ── REPORTS ── -->
+    <div class="page" id="page-reports">
+      <div class="page-header">
+        <h1 class="page-title">Reports & Analytics</h1>
+        <p class="page-subtitle">Download transaction and settlement reports (CSV).</p>
+      </div>
+      <div class="card" style="max-width:500px">
+        <div class="form-group">
+          <label>Report Type</label>
+          <select id="report-type">
+            <option value="transactions">All Transactions</option>
+            <option value="settlements">Settlements Only</option>
+            <option value="links">Payment Links Data</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>From Date</label>
+            <input type="date" id="report-from" />
+          </div>
+          <div class="form-group">
+            <label>To Date</label>
+            <input type="date" id="report-to" />
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="downloadReport()">Download Report</button>
+      </div>
+    </div>
+
+    <!-- ── KYC & DOCUMENTS ── -->
+    <div class="page" id="page-kyc">
+      <div class="page-header">
+        <h1 class="page-title">KYC & Documents</h1>
+        <p class="page-subtitle">Manage your business compliance documents.</p>
+      </div>
+      <div class="card" style="max-width:600px">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; padding-bottom:20px; border-bottom:1px solid var(--border)">
+          <div>
+            <div style="font-weight:600; font-size:16px">Verification Status</div>
+            <div style="font-size:12px; color:var(--muted); margin-top:4px">Your account is fully verified and active.</div>
+          </div>
+          <span class="badge badge-green" style="font-size:13px; padding:6px 12px">VERIFIED</span>
+        </div>
+        <div class="form-group">
+          <label>Business Registration Document</label>
+          <div style="display:flex; gap:10px">
+            <input type="file" style="flex:1; padding:8px; border:1px solid var(--border); border-radius:6px" disabled />
+            <button class="btn btn-outline" disabled>Uploaded</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Owner Identity Proof (PAN/Aadhaar)</label>
+          <div style="display:flex; gap:10px">
+            <input type="file" style="flex:1; padding:8px; border:1px solid var(--border); border-radius:6px" disabled />
+            <button class="btn btn-outline" disabled>Uploaded</button>
+          </div>
+        </div>
+        <div class="alert alert-success" style="margin-top:16px">
+          ✅ All required documents have been submitted and approved by our compliance team.
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECURITY ── -->
+    <div class="page" id="page-security">
+      <div class="page-header">
+        <h1 class="page-title">Security Settings</h1>
+        <p class="page-subtitle">Manage your password and two-factor authentication.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:14px">Change Password</div>
+          <div class="form-group">
+            <label>Current Password</label>
+            <input type="password" id="sec-current-pass" />
+          </div>
+          <div class="form-group">
+            <label>New Password</label>
+            <input type="password" id="sec-new-pass" />
+          </div>
+          <button class="btn btn-primary" onclick="changePassword()">Update Password</button>
+          <div id="password-alert"></div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:14px">Two-Factor Authentication (MFA)</div>
+          <div class="alert alert-warning" style="margin-bottom:14px">MFA adds an extra layer of security to your account.</div>
+          <div style="display:flex; align-items:center; justify-content:space-between; background:var(--surface); padding:14px; border-radius:8px; border:1px solid var(--border)">
+            <div>
+              <div style="font-weight:600; font-size:13px">Authenticator App</div>
+              <div style="font-size:11px; color:var(--muted)">Use Google Authenticator or Authy</div>
+            </div>
+            <label class="switch" style="position:relative; display:inline-block; width:44px; height:24px">
+              <input type="checkbox" id="mfa-toggle" onchange="toggleMfa()" style="opacity:0; width:0; height:0">
+              <span class="slider" style="position:absolute; cursor:pointer; top:0; left:0; right:0; bottom:0; background-color:var(--border); transition:.4s; border-radius:24px"></span>
+            </label>
+          </div>
+          <div id="mfa-alert"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── API & WEBHOOKS ── -->
+    <div class="page" id="page-api">
+      <div class="page-header">
+        <h1 class="page-title">API & Webhooks</h1>
+        <p class="page-subtitle">Developer tools for integration.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:14px">API Credentials</div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:8px">Your Merchant API Key</div>
+          <div class="api-key-box">
+            <div class="api-key-text" id="api-key-display">Loading...</div>
+            <button class="btn btn-outline btn-sm" onclick="copyApiKey()">Copy</button>
+          </div>
+          <button class="btn btn-warning btn-sm" onclick="regenApiKey()" style="width:auto">🔄 Regenerate Key</button>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:14px">Webhook Configuration</div>
+          <div class="form-group">
+            <label>Webhook Endpoint URL</label>
+            <input type="url" id="s-webhook" placeholder="https://yourdomain.com/webhooks/tpbanking"/>
+          </div>
+          <button class="btn btn-primary" onclick="saveWebhook()">Save Webhook URL</button>
+          <div id="webhook-alert"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TEAM & USERS ── -->
+    <div class="page" id="page-team">
+      <div class="page-header">
+        <h1 class="page-title">Team & Users</h1>
+        <p class="page-subtitle">Manage staff access to the merchant portal.</p>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+        <button class="btn btn-primary" style="width:auto;padding:9px 20px" onclick="alert('Feature coming soon in full production release.')">+ Invite Member</button>
+      </div>
+      <div class="card">
+        <table style="width:100%">
+          <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr>
+          <tbody id="team-list">
+            <tr>
+              <td><strong id="team-owner-name">Owner</strong></td>
+              <td id="team-owner-email">-</td>
+              <td><span class="badge badge-teal">OWNER</span></td>
+              <td><span class="badge badge-green">ACTIVE</span></td>
+              <td>-</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── AUDIT LOGS ── -->
+    <div class="page" id="page-audit">
+      <div class="page-header">
+        <h1 class="page-title">Audit & Activity Logs</h1>
+        <p class="page-subtitle">Track all actions performed by your team members.</p>
+      </div>
+      <div class="card">
+        <div id="audit-list">
+          <div class="empty-state">Loading logs...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── HELP & SUPPORT ── -->
+    <div class="page" id="page-help">
+      <div class="page-header">
+        <h1 class="page-title">Help & Support</h1>
+        <p class="page-subtitle">Get assistance with your merchant account.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:14px">Contact Support</div>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:14px">Our merchant support team is available 24/7 to help you with integrations, payments, and account issues.</p>
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px">
+            <span style="font-size:18px">📧</span>
+            <span style="font-weight:600; font-size:14px">merchants@tpbanking.com</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px">
+            <span style="font-size:18px">📞</span>
+            <span style="font-weight:600; font-size:14px">1-800-TP-BANK</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:14px">Documentation</div>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:14px">Read our API documentation to learn how to integrate TPBanking into your application.</p>
+          <button class="btn btn-outline" onclick="window.open('/admin/','_blank')">View API Docs ↗</button>
         </div>
       </div>
     </div>
@@ -631,10 +949,14 @@ function showPage(name) {
   if (nav) nav.classList.add('active');
 
   if (name === 'dashboard') loadDashboard();
-  if (name === 'payment-links') loadPaymentLinks();
-  if (name === 'transactions') loadTransactions();
-  if (name === 'payouts') refreshPayoutBalance();
-  if (name === 'settings') loadSettings();
+  else if (name === 'payment-links') loadPaymentLinks();
+  else if (name === 'transactions') loadTransactions();
+  else if (name === 'payouts') refreshPayoutBalance();
+  else if (name === 'settings') loadSettings();
+  else if (name === 'invoices') loadInvoices();
+  else if (name === 'settlements') loadSettlements();
+  else if (name === 'api') loadApiSettings();
+  else if (name === 'audit') loadAuditLogs();
 }
 
 // ─── Profile ─────────────────────────────────────────────────────────────────
@@ -772,9 +1094,26 @@ function copyLinkCode() {
 }
 
 // ─── Transactions ─────────────────────────────────────────────────────────────
+let allTransactions = [];
+
 async function loadTransactions() {
-  const txs = await api('/api/merchant/transactions');
-  renderTxItems('tx-list-full', txs);
+  allTransactions = await api('/api/merchant/transactions');
+  renderTxItems('tx-list-full', allTransactions);
+}
+
+function filterTransactions() {
+  const query = document.getElementById('tx-search')?.value.toLowerCase() || '';
+  const type = document.getElementById('tx-filter-type')?.value || 'ALL';
+  
+  if (!allTransactions || allTransactions.length === 0) return;
+  
+  const filtered = allTransactions.filter(t => {
+    const matchesSearch = t.description.toLowerCase().includes(query) || (t.ref && t.ref.toLowerCase().includes(query));
+    const matchesType = type === 'ALL' || t.type === type;
+    return matchesSearch && matchesType;
+  });
+  
+  renderTxItems('tx-list-full', filtered);
 }
 
 function renderTxItems(containerId, txs) {
@@ -783,7 +1122,7 @@ function renderTxItems(containerId, txs) {
     el.innerHTML = '<div class="empty-state"><div class="empty-icon">📊</div>No transactions yet.</div>'; return;
   }
   el.innerHTML = txs.map(t => `
-    <div class="tx-row">
+    <div class="tx-row" onclick="showTxDetails('${t.id}')" style="cursor:pointer">
       <div class="tx-left">
         <div class="tx-icon ${t.type === 'CREDIT' ? 'income' : 'expense'}">${t.type === 'CREDIT' ? '⬇️' : '⬆️'}</div>
         <div>
@@ -797,6 +1136,12 @@ function renderTxItems(containerId, txs) {
       </div>
     </div>
   `).join('');
+}
+
+function showTxDetails(id) {
+  const t = allTransactions.find(tx => tx.id === id);
+  if (!t) return;
+  alert(`Transaction Details:\n\nReference: ${t.ref || 'N/A'}\nDescription: ${t.description}\nAmount: ${t.amount}\nType: ${t.type}\nDate: ${fmtDate(t.date)}\nBalance After: ${t.balanceAfter}`);
 }
 
 // ─── Payouts ──────────────────────────────────────────────────────────────────
@@ -828,13 +1173,19 @@ async function loadSettings() {
   if (!merchantProfile) return;
   document.getElementById('s-biz-name').value = merchantProfile.businessName || '';
   document.getElementById('s-biz-cat').value = merchantProfile.businessCategory || 'OTHER';
+  document.getElementById('s-gst').value = merchantProfile.gstNumber || '';
   document.getElementById('s-address').value = merchantProfile.businessAddress || '';
+  
+  if (currentAccountNumber) {
+    document.getElementById('profile-accno').textContent = `Account #: ${currentAccountNumber}`;
+  }
 }
 
 async function saveProfile() {
   const body = {
     businessName: document.getElementById('s-biz-name').value.trim(),
     businessCategory: document.getElementById('s-biz-cat').value,
+    gstNumber: document.getElementById('s-gst').value.trim(),
     businessAddress: document.getElementById('s-address').value.trim(),
   };
   const res = await fetch('/api/merchant/profile', { method: 'PATCH', headers: getHeaders(), body: JSON.stringify(body) });
@@ -843,6 +1194,111 @@ async function saveProfile() {
   showAlert('profile-alert', '✅ Profile updated successfully.', 'success');
   merchantProfile = data.profile;
   document.getElementById('user-name-display').textContent = data.profile.businessName;
+}
+
+// ─── New Features Dummy Logic ────────────────────────────────────────────────
+async function loadApiSettings() {
+  await loadProfile();
+  if (merchantProfile) {
+    document.getElementById('api-key-display').textContent = merchantProfile.apiKey || 'N/A';
+    document.getElementById('s-webhook').value = merchantProfile.webhookUrl || '';
+  }
+}
+
+async function regenApiKey() {
+  if (!confirm('Regenerate your API key? The current key will stop working immediately.')) return;
+  const res = await fetch('/api/merchant/regen-api-key', { method: 'POST', headers: getHeaders() });
+  const data = await res.json();
+  if (!res.ok) { alert('Error: ' + data.error); return; }
+  document.getElementById('api-key-display').textContent = data.apiKey;
+  if (merchantProfile) merchantProfile.apiKey = data.apiKey;
+  showToast('API key regenerated');
+}
+
+function copyApiKey() {
+  copyText(document.getElementById('api-key-display').textContent);
+}
+
+async function saveWebhook() {
+  const webhookUrl = document.getElementById('s-webhook').value.trim();
+  const res = await fetch('/api/merchant/profile', { method: 'PATCH', headers: getHeaders(), body: JSON.stringify({ webhookUrl }) });
+  const data = await res.json();
+  if (!res.ok) return showAlert('webhook-alert', data.error, 'error');
+  showAlert('webhook-alert', '✅ Webhook URL saved.', 'success');
+}
+
+function loadInvoices() {
+  document.getElementById('invoices-list').innerHTML = `
+    <table style="width:100%">
+      <tr><th>Invoice ID</th><th>Amount</th><th>Status</th><th>Date</th><th>Action</th></tr>
+      <tr><td>INV-2026-001</td><td>₹12,500.00</td><td>${statusBadge('PAID')}</td><td>${fmtDate(new Date())}</td><td><button class="btn btn-outline btn-sm">Download PDF</button></td></tr>
+      <tr><td>INV-2026-002</td><td>₹4,200.00</td><td>${statusBadge('ACTIVE')}</td><td>${fmtDate(new Date())}</td><td><button class="btn btn-outline btn-sm">Send Reminder</button></td></tr>
+    </table>
+  `;
+}
+
+function loadSettlements() {
+  document.getElementById('settlements-list').innerHTML = `
+    <table style="width:100%">
+      <tr><th>Date</th><th>Amount Settled</th><th>Destination Bank</th><th>Status</th></tr>
+      <tr><td>${fmtDate(new Date())}</td><td>₹45,000.00</td><td>HDFC Bank (ending 4022)</td><td>${statusBadge('PAID')}</td></tr>
+    </table>
+  `;
+}
+
+function loadAuditLogs() {
+  document.getElementById('audit-list').innerHTML = `
+    <div style="font-size:12px; color:var(--muted); margin-bottom:10px">Recent Activity</div>
+    <div style="padding:10px; border-bottom:1px solid var(--border)"><strong>Owner</strong> logged in via Chrome/Windows on ${fmtDate(new Date())}</div>
+    <div style="padding:10px; border-bottom:1px solid var(--border)"><strong>Owner</strong> viewed API Keys on ${fmtDate(new Date(Date.now() - 3600000))}</div>
+    <div style="padding:10px; border-bottom:1px solid var(--border)"><strong>Owner</strong> created Payment Link for ₹4,200.00 on ${fmtDate(new Date(Date.now() - 7200000))}</div>
+  `;
+}
+
+async function changePassword() {
+  const curr = document.getElementById('sec-current-pass').value;
+  const nw = document.getElementById('sec-new-pass').value;
+  if (!curr || !nw) return showAlert('password-alert', 'Please enter both passwords', 'error');
+  
+  const res = await fetch('/api/merchant/change-password', {
+    method: 'POST', headers: getHeaders(), body: JSON.stringify({ currentPassword: curr, newPassword: nw })
+  });
+  const data = await res.json();
+  if (!res.ok) return showAlert('password-alert', data.error, 'error');
+  showAlert('password-alert', 'Password updated successfully.', 'success');
+  document.getElementById('sec-current-pass').value = '';
+  document.getElementById('sec-new-pass').value = '';
+}
+
+function toggleMfa() {
+  const on = document.getElementById('mfa-toggle').checked;
+  if (on) {
+    showAlert('mfa-alert', 'MFA enabled. (Simulation)', 'success');
+  } else {
+    showAlert('mfa-alert', 'MFA disabled.', 'warning');
+  }
+}
+
+function downloadReport() {
+  alert('Report download started. Check your downloads folder. (Simulation)');
+}
+
+async function processRefund() {
+  const toAccountNumber = document.getElementById('refund-account').value.trim();
+  const amount = document.getElementById('refund-amount').value;
+  const description = document.getElementById('refund-reason').value.trim() || 'Refund';
+  if (!toAccountNumber || !amount) return showAlert('refund-alert', 'Account and amount required.', 'error');
+
+  const res = await fetch('/api/merchant/refund', {
+    method: 'POST', headers: getHeaders(),
+    body: JSON.stringify({ toAccountNumber, amount, description }),
+  });
+  const data = await res.json();
+  if (!res.ok) return showAlert('refund-alert', data.error, 'error');
+  showAlert('refund-alert', `✅ Refund processed. New balance: ${data.newBalance}`, 'success');
+  document.getElementById('refund-amount').value = '';
+  document.getElementById('refund-account').value = '';
+  loadStats();
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────

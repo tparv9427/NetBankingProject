@@ -10,6 +10,9 @@ import adminUserRoutes from './routes/users.routes';
 import adminKycRoutes from './routes/kyc.routes';
 import adminLedgerRoutes from './routes/ledger.routes';
 import adminStatsRoutes from './routes/stats.routes';
+import adminMerchantsRoutes from './routes/merchants.routes';
+import adminAnalyticsRoutes from './routes/analytics.routes';
+import adminNotificationsRoutes from './routes/notifications.routes';
 
 const app = express();
 const PORT = process.env.ADMIN_PORT || 8001;
@@ -24,6 +27,9 @@ app.use('/admin-api/kyc', adminKycRoutes);
 app.use('/admin-api/users', adminUserRoutes);
 app.use('/admin-api/ledger', adminLedgerRoutes);
 app.use('/admin-api/stats', adminStatsRoutes);
+app.use('/admin-api/merchants', adminMerchantsRoutes);
+app.use('/admin-api/analytics', adminAnalyticsRoutes);
+app.use('/admin-api/notifications', adminNotificationsRoutes);
 
 // SPA fallback
 app.get('*', (_req, res) => {

@@ -317,4 +317,58 @@ router.post('/withdraw', async (req: Request, res: Response) => {
   }
 });
 
+// ─── POST /api/merchant/change-password ───────────────────────────────────────
+import bcrypt from 'bcryptjs';
+router.post('/change-password', async (req: Request, res: Response) => {
+  try {
+    const { userId } = getUser(req);
+    const { currentPassword, newPassword } = req.body;
+    if (!currentPassword || !newPassword) return res.status(400).json({ error: 'Current and new password are required' }) as any;
+    if (newPassword.length < 8) return res.status(400).json({ error: 'New password must be at least 8 characters' }) as any;
+
+    const user = await User.findByPk(userId);
+    if (!user) return res.status(404).json({ error: 'User not found' }) as any;
+
+    const valid = await bcrypt.compare(currentPassword, user.passwordHash);
+    if (!valid) return res.status(401).json({ error: 'Incorrect current password' }) as any;
+
+    const newHash = await bcrypt.hash(newPassword, 10);
+    await user.update({ passwordHash: newHash });
+
+    return res.json({ message: 'Password updated successfully' });
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// ─── POST /api/merchant/refund ──────────────────────────────────────────────
+router.post('/refund', async (req: Request, res: Response) => {
+  try {
+    const { userId } = getUser(req);
+    const account = await Account.findOne({ where: { userId, type: 'MERCHANT', status: 'ACTIVE' } });
+    if (!account) return res.status(400).json({ error: 'No active merchant account found' }) as any;
+
+    const { amount, toAccountNumber, description } = req.body;
+    const amountCents = Math.round(parseFloat(amount) * 100);
+    if (isNaN(amountCents) || amountCents <= 0) return res.status(400).json({ error: 'Invalid refund amount' }) as any;
+
+    const fromBalance = await getBalance(account.id);
+    if (fromBalance < amountCents) return res.status(400).json({ error: 'Insufficient merchant balance to process refund' }) as any;
+
+    if (!toAccountNumber) return res.status(400).json({ error: 'Destination account number is required' }) as any;
+
+    const toAccount = await Account.findOne({ where: { accountNumber: toAccountNumber } });
+    if (!toAccount) return res.status(404).json({ error: 'Customer account not found' }) as any;
+
+    const result = await transfer(account.id, toAccount.id, amountCents, description || 'Merchant Refund');
+    return res.json({
+      message: 'Refund successful',
+      amountDisplay: centsToDisplay(amountCents),
+      newBalance: centsToDisplay(result.fromBalance),
+    });
+  } catch (err: any) {
+    return res.status(400).json({ error: err.message });
+  }
+});
+
 export default router;
